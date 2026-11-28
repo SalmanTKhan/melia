@@ -741,7 +741,7 @@ public class FSiauliaiOutQuestNpcsScript : GeneralScript
 				return;
 			}
 
-			if (character.Quests.IsActive(Sout15))
+			if (character.Quests.IsActive(Sout15) && !character.Quests.IsCompletable(Sout15))
 			{
 				await dialog.Msg(L("The chest is empty, and the Vubbes are still here."));
 				character.Quests.ReplayQuestTrack(Sout15);
