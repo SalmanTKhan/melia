@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Timers;
+using Timer = System.Timers.Timer;
 using Melia.Shared.Game.Const;
 using Melia.Zone.Network;
 // using Melia.Zone.World.GameEvents; // Removed: GameEvents namespace deleted
