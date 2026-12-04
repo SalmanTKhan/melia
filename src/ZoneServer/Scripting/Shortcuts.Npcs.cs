@@ -394,6 +394,25 @@ namespace Melia.Zone.Scripting
 		}
 
 		/// <summary>
+		/// Adds an actor to the private layer the given character is on.
+		/// </summary>
+		/// <param name="character"></param>
+		/// <param name="monsterId"></param>
+		/// <param name="name"></param>
+		/// <param name="position"></param>
+		/// <param name="direction"></param>
+		/// <returns></returns>
+		public static Npc AddSceneNpc(Character character, int monsterId, string name, Position position, Direction direction)
+		{
+			var npc = new Npc(monsterId, name, new Location(character.Map.Id, position), direction);
+			npc.Layer = character.Layer;
+
+			character.Map.AddMonster(npc, immediate: true);
+
+			return npc;
+		}
+
+		/// <summary>
 		/// Creates a custom shop.
 		/// </summary>
 		/// <param name="name"></param>

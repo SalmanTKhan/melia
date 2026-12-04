@@ -16,12 +16,15 @@ using Melia.Shared.Util;
 using Melia.Shared.World;
 using Melia.Zone;
 using Melia.Zone.Events.Arguments;
+using Melia.Zone.Network;
 using Melia.Zone.Scripting;
 using Melia.Zone.Scripting.Dialogues;
+using Melia.Zone.Skills.Combat;
 using Melia.Zone.World.Actors;
 using Melia.Zone.World.Actors.Characters;
 using Melia.Zone.World.Actors.Characters.Components;
 using Melia.Zone.World.Actors.CombatEntities.Components;
+using Melia.Zone.World.Actors.Effects;
 using Melia.Zone.World.Actors.Monsters;
 using Melia.Zone.World.Items;
 using Melia.Zone.World.Quests;
@@ -51,7 +54,6 @@ public class DChapel577QuestNpcsScript : GeneralScript
 	private readonly static QuestId Mq10 = new QuestId(8537);
 
 	private readonly static Position AukaAltar = new Position(-942, 0, -106);
-	private readonly static Position SanctuaryMural = new Position(801, 0, -1250);
 
 	private const float GestiCatchRange = 80;
 	private const float GestiWarnRange = 150;
@@ -59,8 +61,9 @@ public class DChapel577QuestNpcsScript : GeneralScript
 	private const float GestiHallMaxHeight = 50;
 	private const float GestiCatchHpRate = 0.25f;
 	private const int GestiTickMilliseconds = 1000;
-	private const int GestiCatchDelayMilliseconds = 1500;
+	private const float GestiSceneDistance = 40;
 
+	private readonly static Position GestiSceneSphere = new Position(-30.98f, 49.92f, -166.36f);
 	private readonly static Position GestiReleasePosition = new Position(-701, 35.92f, -937);
 	private readonly static Position[] GestiRoute =
 	{
@@ -494,7 +497,11 @@ public class DChapel577QuestNpcsScript : GeneralScript
 
 			if (character.Quests.IsActive(Mq10) && !character.Quests.IsCompletable(Mq10))
 			{
-				await dialog.Msg(L("A door that is not a door. Use the Seal of Space here to open the way into the sanctuary."));
+				var examined = await character.TimeActions.StartAsync(L("Checking"), L("Cancel"), "READ", TimeSpan.FromSeconds(2));
+
+				if (examined == TimeActionResult.Completed && character.Quests.IsActive(Mq10) && !character.Quests.IsCompletable(Mq10))
+					character.Quests.ReplayQuestTrack(Mq10);
+
 				return;
 			}
 
@@ -580,7 +587,7 @@ public class DChapel577QuestNpcsScript : GeneralScript
 	/// </summary>
 	private void WatchForGesti(Npc gesti, Character character)
 	{
-		if (character.Layer != 0 || character.IsDead || character.Position.Y >= GestiHallMaxHeight || !IsGestiRoaming(character))
+		if (character.Layer != 0 || character.IsDead || character.Tracks.ActiveTrack != null || character.Position.Y >= GestiHallMaxHeight || !IsGestiRoaming(character))
 			return;
 
 		var distance = character.Position.Get2DDistance(gesti.Position);
@@ -610,27 +617,87 @@ public class DChapel577QuestNpcsScript : GeneralScript
 		if (!_gestiCatching.TryAdd(character.Handle, 0))
 			return;
 
+		var map = character.Map;
+		var sceneLayer = 0;
+		Npc sceneGesti = null;
+		Npc sceneSphere = null;
+
+		// The layer is left by whatever ends the scene early, such as a disconnect
+		bool IsInterrupted() => character.Connection == null || character.Map != map || character.Layer != sceneLayer || character.IsDead;
+
 		try
 		{
 			character.TimeActions.End(TimeActionResult.Cancelled);
-			character.AddonMessage(AddonMessage.NOTICE_Dm_Exclaimation, L("So, the Revelator has come here to die."), 3);
-			gesti.PlayEffect("F_spread_out004_dark", 1.5f);
-			character.PlayEffect("F_spread_out004_dark", 1f);
+			character.Movement.Stop();
+			sceneLayer = character.StartLayer();
 
-			await Task.Delay(GestiCatchDelayMilliseconds);
+			var front = character.Position.GetRelative(character.Direction, GestiSceneDistance);
+			if (!map.Ground.IsValidPosition(front))
+				front = character.Position;
 
-			if (character.Map != gesti.Map || character.Layer != 0)
+			sceneSphere = AddSceneNpc(character, 147358, L("Sventove Central Altar"), GestiSceneSphere, new Direction(0));
+			sceneGesti = AddSceneNpc(character, 57055, L("Demon Queen Gesti"), front, front.GetDirection(character.Position));
+			character.LookAround();
+
+			Send.ZC_NORMAL.SetupCutscene(character, true, false, true);
+			character.PlayAnimation("STUN", true);
+			sceneGesti.TurnTowards(character);
+			sceneGesti.AttachEffect("F_cleric_ogouveve_ground", 1, EffectLocation.Bottom);
+			sceneGesti.AttachEffect("F_bg_smoke001", 1.5f, EffectLocation.Bottom);
+			sceneGesti.PlayAnimation("EVENT_BORN", true);
+
+			await Task.Delay(3000);
+			if (IsInterrupted())
 				return;
+
+			sceneGesti.PlayAnimation("ASTD", true);
+			Send.ZC_FIXCAMERA(character, sceneGesti.Position, 0);
+			Send.ZC_CHAT(character.Connection, sceneGesti, L("So, the Revelator has come here to die."));
+
+			await Task.Delay(1000);
+			if (IsInterrupted())
+				return;
+
+			sceneGesti.PlayAnimation("atk");
+
+			await Task.Delay(1600);
+			if (IsInterrupted())
+				return;
+
+			Send.ZC_KNOCKDOWN_INFO(character, new KnockBackInfo(sceneGesti.Position, character, KnockBackType.KnockDown, 130, 45));
 
 			var remainingHp = Math.Max(1, (int)(character.MaxHp * GestiCatchHpRate));
 			if (character.Hp > remainingHp)
 				character.ModifyHp(remainingHp - character.Hp);
 
-			character.Warp(character.Map.ClassName, GestiReleasePosition);
+			await Task.Delay(1000);
+			if (IsInterrupted())
+				return;
+
+			character.Warp(map.ClassName, GestiReleasePosition);
 			character.ServerMessage(L("You barely managed to run away!"));
+		}
+		catch (Exception ex)
+		{
+			Log.Error("Chaple577: Error while Gesti catches '{0}': {1}", character.Name, ex);
 		}
 		finally
 		{
+			if (sceneGesti?.Map != null)
+				map.RemoveMonster(sceneGesti);
+			if (sceneSphere?.Map != null)
+				map.RemoveMonster(sceneSphere);
+
+			if (character.Connection != null && sceneLayer != 0)
+			{
+				Send.ZC_CANCEL_FIXCAMERA(character);
+				Send.ZC_NORMAL.SetupCutscene(character, false, false, true);
+				character.PlayAnimation("STD");
+
+				if (character.Map == map && character.Layer == sceneLayer)
+					character.StopLayer();
+			}
+
 			_gestiCatching.TryRemove(character.Handle, out _);
 		}
 	}
@@ -651,48 +718,6 @@ public class DChapel577QuestNpcsScript : GeneralScript
 
 		return ItemUseResult.OkayNotConsumed;
 	}
-
-	/// <summary>
-	/// Opens the way into the hidden sanctuary with the Seal of Space.
-	/// </summary>
-	[ScriptableFunction]
-	public ItemUseResult SCR_USE_KEY_OF_LEGEND_01(Character character, Item item, string strArg, float numArg1, float numArg2)
-	{
-		if (character.Map.ClassName != "d_chapel_57_7" || character.Layer != 0 || !character.Quests.IsActive(Mq10) || character.Quests.IsCompletable(Mq10))
-		{
-			character.ServerMessage(L("The Seal of Space does not react."));
-			return ItemUseResult.OkayNotConsumed;
-		}
-
-		if (character.Position.Get2DDistance(SanctuaryMural) > 100)
-		{
-			character.ServerMessage(L("Use the Seal of Space on the mural that hides the sanctuary."));
-			return ItemUseResult.OkayNotConsumed;
-		}
-
-		if (!character.TimeActions.IsActive)
-			_ = this.OpenSanctuaryAsync(character);
-
-		return ItemUseResult.OkayNotConsumed;
-	}
-
-	/// <summary>
-	/// Opens the sanctuary over a timed action and plays its track.
-	/// </summary>
-	private async Task OpenSanctuaryAsync(Character character)
-	{
-		var opened = await character.TimeActions.StartAsync(L("Checking"), L("Cancel"), "READ", TimeSpan.FromSeconds(2));
-
-		if (opened != TimeActionResult.Completed)
-			return;
-
-		if (!character.Quests.IsActive(Mq10) || character.Quests.IsCompletable(Mq10))
-			return;
-
-		character.ServerMessage(L("The Seal of Space turns in your hand. The wall folds away, revealing the sanctuary."));
-		character.Quests.StartQuestTrack(Mq10);
-	}
-
 
 	/// <summary>
 	/// Adds one of the altar fragments scattered around the Sventove Central Hall.
@@ -1059,6 +1084,7 @@ public class Chaple577Mq10Quest : QuestScript
 
 		AddPrerequisite(new QuestStatusPrerequisite(8536, QuestStatus.Completed));
 
+		AddObjective("useSeal", L("Use the Seal of Space"), new ManualObjective());
 		AddObjective("findRevelation", L("Find the revelation in the hidden sanctuary"), new ManualObjective());
 
 		AddReward(new ItemReward("stonetablet02", 1));

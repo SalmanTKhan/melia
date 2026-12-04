@@ -26,5 +26,8 @@ public class d_velniasprison_51_1WarpsScript : GeneralScript
 
 		AddWarp(6, "VELNIASP_511_GROUP_3_1", 90, From("d_velniasprison_51_1", 672, 224, -2), To("d_velniasprison_51_1", 908, 347, -3));
 		AddWarp(7, "VELNIASP_511_GROUP_3_2", 90, From("d_velniasprison_51_1", 908, 347, -3), To("d_velniasprison_51_1", 672, 224, -2));
+
+		// Out of the secret room
+		AddWarp(8, "VELNIASP_511_GROUP_4_2", 90, From("d_velniasprison_51_1", 18.91, 259.70, -891.94), To("d_velniasprison_51_1", 12, 225, -594));
 	}
 }

@@ -22,5 +22,8 @@ public class f_pilgrimroad_52WarpsScript : GeneralScript
 
 		// Apsimesti Crossroads to Roxona Reconstruction Agency West Building
 		AddWarp(50, "PILGRIMROAD52_TO_FIRETOWER611", 270, From("f_pilgrimroad_52", -1865.088, -78.65852), To("d_firetower_61_1", -283, -2149));
+
+		// Out of the secret room
+		AddWarp(36, "WS_OUT_OF_SECRET", 189, From("f_pilgrimroad_52", 2646.45, 156.35, 282.08), To("f_pilgrimroad_52", 1910, 231, 1928));
 	}
 }

@@ -16,5 +16,8 @@ public class f_maple_25_1WarpsScript : GeneralScript
 
 		// Nheto Forest to Svalphinghas Forest
 		AddWarp(18, "MAPLE_25_1_TO_MAPLE_25_2", 266, From("f_maple_25_1", -2235.306, 744.4931), To("f_maple_25_2", 1239, 1037));
+
+		// Out of the secret room
+		AddWarp(31, "TO_MAPLE_25_1", 127, From("f_maple_25_1", -1950.42, 53.39, -237.13), To("f_maple_25_1", 2235, 167, 1602));
 	}
 }

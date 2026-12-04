@@ -4,6 +4,7 @@
 // The altar trap springs, and the Divine Sphere charges.
 //---------------------------------------------------------------------------
 
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Melia.Shared.Game.Const;
@@ -12,7 +13,9 @@ using Melia.Zone.Scripting;
 using Melia.Zone.World.Actors;
 using Melia.Zone.World.Actors.Characters;
 using Melia.Zone.World.Actors.Monsters;
+using Melia.Zone.World.Quests;
 using Melia.Zone.World.Tracks;
+using Yggdrasil.Logging;
 using static Melia.Zone.Scripting.Shortcuts;
 
 [TrackScript("CHAPLE577_MQ_09_TRACK")]
@@ -20,11 +23,13 @@ public class Chaple577Mq09Track : TrackScript
 {
 	private const int QuestId = 8536;
 	private const int GestiIndex = 2;
-	private const float GestiFleeHpRate = 0.5f;
+	private const string EscapeTrack = "CHAPEL_GESTI_AFTER_RUN";
+	private const float GestiFleeHpRate = 0.4f;
 
 	protected override void Load()
 	{
 		SetId("CHAPLE577_MQ_09_TRACK");
+		SetEndDelay(TimeSpan.FromMilliseconds(100));
 	}
 
 	public override IActor[] OnStart(Character character, Track track)
@@ -50,7 +55,7 @@ public class Chaple577Mq09Track : TrackScript
 	}
 
 	/// <summary>
-	/// Makes Gesti speak and flee once she is worn down to half her HP, ending the fight.
+	/// Ends the fight once Gesti is worn down, which her escape follows.
 	/// </summary>
 	private static void WatchGesti(Character character, Track track)
 	{
@@ -62,15 +67,38 @@ public class Chaple577Mq09Track : TrackScript
 		game.Stage("fight")
 			.On(s => gesti.IsDead || gesti.Hp <= gesti.MaxHp * GestiFleeHpRate, s =>
 			{
-				track.Dialog.SetTitle(L("Demon Queen Gesti"));
-				track.Dialog.SetPortrait("Dlg_port_Gesti");
-				StartDialog(track, L("Insolent humans."));
-
 				RemoveTrackActor(s.Game.Character, track, GestiIndex);
 				s.Game.CompleteObjective(QuestId, "fightGesti");
 			}, 1);
 
 		game.Start("fight");
+	}
+
+	public override void OnComplete(Character character, Track track)
+	{
+		base.OnComplete(character, track);
+		_ = PlayEscape(character);
+	}
+
+	/// <summary>
+	/// Plays Gesti's escape for the character, sharing it with their party.
+	/// </summary>
+	/// <param name="character"></param>
+	/// <returns></returns>
+	private static async Task PlayEscape(Character character)
+	{
+		try
+		{
+			if (character.IsDead || character.Connection == null)
+				return;
+
+			character.SetEtcProperty(EscapeTrack, 0);
+			await character.Tracks.Start(EscapeTrack, TimeSpan.FromMilliseconds(500), 0, QuestStatus.Possible, QuestStatus.Possible, partyPlay: true);
+		}
+		catch (Exception ex)
+		{
+			Log.Error("Chaple577Mq09Track: Failed to play Gesti's escape for '{0}': {1}", character.Name, ex);
+		}
 	}
 
 	public override async Task OnProgress(Character character, Track track, int frame)
