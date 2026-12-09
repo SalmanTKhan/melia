@@ -1,5 +1,7 @@
 using System;
+using System.Threading;
 using Melia.Zone.World.Actors.Characters;
+using Yggdrasil.Logging;
 
 namespace Melia.Zone.World.Quests.Objectives
 {
@@ -7,12 +9,15 @@ namespace Melia.Zone.World.Quests.Objectives
 	/// Objective to check for a character variable reaching a certain value.
 	/// </summary>
 	/// <remarks>
-	/// This objective tracks integer variables set by scripts (e.g., NPC interactions)
-	/// and completes when the variable reaches or exceeds the target value.
+	/// This objective tracks integer counters and Boolean flags set by scripts
+	/// (e.g., NPC interactions). Boolean flags count as 0 or 1. The objective
+	/// completes when the variable reaches or exceeds the target value.
 	/// The variable is checked periodically during the quest update cycle.
 	/// </remarks>
 	public class VariableCheckObjective : QuestObjective
 	{
+		private int _invalidTypeWarningLogged;
+
 		/// <summary>
 		/// Returns the name of the variable to check.
 		/// </summary>
@@ -53,7 +58,7 @@ namespace Melia.Zone.World.Quests.Objectives
 		{
 			quest.UpdateObjectives<VariableCheckObjective>((quest, objective, progress) =>
 			{
-				var currentValue = this.GetVariableValue(character);
+				var currentValue = objective.GetVariableValue(character);
 				progress.Count = Math.Min(objective.TargetCount, currentValue);
 				progress.Done = progress.Count >= objective.TargetCount;
 			});
@@ -66,10 +71,27 @@ namespace Melia.Zone.World.Quests.Objectives
 		/// <returns></returns>
 		public int GetVariableValue(Character character)
 		{
-			if (this.IsPermanent)
-				return character.Variables.Perm.GetInt(this.VariableName, 0);
-			else
-				return character.Variables.Temp.GetInt(this.VariableName, 0);
+			var variables = this.IsPermanent ? character.Variables.Perm : character.Variables.Temp;
+			var value = variables.Get(this.VariableName);
+
+			switch (value)
+			{
+				case null:
+					return 0;
+
+				case int count:
+					return Math.Max(0, count);
+
+				case bool flag:
+					return flag ? 1 : 0;
+
+				default:
+					// Report a script type mismatch without interrupting character updates.
+					if (Interlocked.Exchange(ref _invalidTypeWarningLogged, 1) == 0)
+						Log.Warning("VariableCheckObjective: Variable '{0}' has unsupported type '{1}'. Expected Int32 or Boolean.", this.VariableName, value.GetType().FullName);
+
+					return 0;
+			}
 		}
 
 		/// <summary>

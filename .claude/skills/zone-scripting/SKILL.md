@@ -5,7 +5,7 @@ description: Write or modify zone content scripts — NPCs, dialogs, quests, spa
 
 # Zone content scripting
 
-Last verified: 2026-06-10
+Last verified: 2026-12-08
 Background: `doc/dev/scripting_system.md`
 Golden example (NPC + keyword + quest + dynamic map):
 `packages/laima/scripts/zone/content/laima/jobs/cryomancer_quest.cs`
@@ -56,6 +56,11 @@ public class MyNpcScript : GeneralScript
 - [ ] Covered by a glob in the laima script list files
 - [ ] Strings wrapped in `L()`
 - [ ] Ids referenced (monster, item, map) exist in db/data
+- [ ] NPC quest progress identifiers exist in the quest definition; variable
+      keys and permanent/temporary scopes match. Use Int32 counters or Boolean
+      flags for `VariableCheckObjective` (false/true count as 0/1).
+- [ ] Variable objectives are checked with missing, Boolean and integer
+      values and independent objectives; verify persisted progress after relogging.
 - [ ] Server boots without script compile errors (scripts compile at startup;
       errors are logged at boot)
 - [ ] Do NOT edit `system/scripts/zone/scripts_packages.txt` (auto-generated)

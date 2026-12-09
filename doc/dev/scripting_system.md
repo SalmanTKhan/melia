@@ -1,6 +1,6 @@
 # Content scripting system
 
-Last verified: 2026-06-10
+Last verified: 2026-12-08
 
 Game content (NPCs, quests, spawns, dungeons, AI, item effects) is written as
 C# scripts compiled at server startup — not part of the solution build.
@@ -49,6 +49,26 @@ Scripts subclass `GeneralScript` and override `Load()`; helpers come from
   - `doc/server/scripting/spawns.md`
   - `doc/server/scripting/scriptable_functions.md` (all `SCR_*` hooks)
   - `doc/server/scripting/text_codes.md`, `minigame.md`, `track.md`
+
+## Variable-based quest objectives
+
+`VariableCheckObjective` (`src/ZoneServer/World/Quests/Objectives/VariableCheckObjective.cs`)
+supports both `Int32` counters and Boolean flags in permanent or temporary
+character variables. Missing values and negative counters count as zero;
+Boolean false/true count as 0/1 respectively. Other types count as zero and
+emit at most one warning per objective instance. The variable's stored type
+is not changed. Use the same variable key and scope in the quest and its NPC
+script; retain Boolean flags as Booleans when reading them with `GetBool`.
+
+Initial checks evaluate each objective's own variable, even when a quest
+has multiple variable objectives. Quest 1006 on `f_pilgrimroad_41_3` uses
+the permanent Boolean `TallyLogged` flag and is a useful regression case.
+
+Regression checks: log in with an active quest containing a persisted true
+flag; verify no heartbeat or game-ready exception; test missing/false flags,
+integer counters, an unsupported type, temporary versus permanent variables,
+and multiple objectives with different values. Verify progress and quest
+turn-in after relogging, as well as cancellation and restart.
 
 ## Rules for Laima content
 
