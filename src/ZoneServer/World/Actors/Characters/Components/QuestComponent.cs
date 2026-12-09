@@ -493,8 +493,20 @@ namespace Melia.Zone.World.Actors.Characters.Components
 			}
 			questScript?.OnStart(this.Character, quest);
 
+			// The initial checks can already meet every objective, such as an
+			// item still in the inventory from an earlier attempt. Nothing
+			// would raise the quest from there, since the objectives only
+			// report changes, and a track bound to its start would never end.
+			var alreadyMet = quest.IsCompletable;
+			if (alreadyMet)
+				quest.Status = QuestStatus.Success;
+
 			this.UpdateClient_AddQuest(quest);
 			this.ResetQuestTrack(quest.Data.Id);
+
+			if (alreadyMet)
+				questScript?.OnSuccess(this.Character, quest);
+
 			this.UpdateTrackBinding(quest);
 		}
 
@@ -880,6 +892,11 @@ namespace Melia.Zone.World.Actors.Characters.Components
 
 			if (QuestScript.TryGet(quest.Data.Id, out var questScript))
 				questScript.OnComplete(this.Character, quest);
+
+			// A track bound to end on completion (SetTrack(..., Completed))
+			// would otherwise run on after its quest is gone. A track that
+			// completes the quest itself has already let go of it.
+			this.UpdateTrackBinding(quest);
 
 			this.GiveRewards(quest);
 

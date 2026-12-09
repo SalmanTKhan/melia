@@ -474,7 +474,7 @@ public class DZachariel36QuestNpcsScript : GeneralScript
 
 			await dialog.Msg(L("The portal back to the Royal Mausoleum entrance is open."));
 			character.Warp("f_rokas_31", -1271, 274, 715);
-		});
+		}).WithSpawnEffect("F_circle25", 5f, EffectLocation.Bottom);
 
 		// Hidden triggers
 		//-------------------------------------------------------------------------

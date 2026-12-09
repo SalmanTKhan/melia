@@ -246,7 +246,7 @@ public class FSiauliai15ReQuestNpcsScript : GeneralScript
 			}
 
 			await dialog.Msg(L("If only I had a bit more time... I think I can find it. I'm not in the intelligence business for nothing you know."));
-		});
+		}).WithSpawnAnimation("sit_loop");
 
 		// Chaser Ulysses
 		//-------------------------------------------------------------------------

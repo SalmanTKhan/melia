@@ -12,6 +12,7 @@ using Melia.Zone.Scripting;
 using Melia.Zone.Scripting.Dialogues;
 using Melia.Zone.World.Actors.Characters;
 using Melia.Zone.World.Actors.Characters.Components;
+using Melia.Zone.World.Actors.Effects;
 using Melia.Zone.World.Items;
 using Melia.Zone.World.Quests;
 using Melia.Zone.World.Quests.Objectives;
@@ -35,12 +36,15 @@ public class FHuevillage584QuestNpcsScript : GeneralScript
 
 	private const int OfferingToolsNeeded = 5;
 
+	private static bool IsSauleFreed(Character character)
+		=> (character.Quests.IsActive(Mq08) && character.Quests.IsCompletable(Mq08)) || character.Quests.HasCompleted(Mq08);
+
 	protected override void Load()
 	{
 		// Grand Shrine Barrier
 		//-------------------------------------------------------------------------
 		AddConditionalNpc(MonsterId.HiddenWall_250_250_300, "", "HUEVILLAGE_58_4_MQ01_WALL01", "f_huevillage_58_4", 30, -182, 90, c => c.Quests.HasCompleted(GirlInDanger)
-			&& !c.Quests.IsCompletable(Mq02) && !c.Quests.HasCompleted(Mq02) && c.Tracks.ActiveTrack?.Data.QuestId != Mq02.Value);
+			&& !c.Quests.IsCompletable(Mq02) && !c.Quests.HasCompleted(Mq02) && c.Tracks.ActiveTrack?.Data.QuestId != Mq02.Value).WithSpawnEffect("I_cleric_zemina_mash_loop_blue_1", 7f, EffectLocation.Bottom);
 
 		AddConditionalNpc(147469, L("Grand Shrine Barrier"), "HUEVILLAGE_58_4_MQ01_NPC01", "f_huevillage_58_4", 43, -343, 90, c => c.Quests.HasCompleted(GirlInDanger) && !c.Quests.IsCompletable(Mq02) && !c.Quests.HasCompleted(Mq02), async dialog =>
 		{
@@ -80,7 +84,8 @@ public class FHuevillage584QuestNpcsScript : GeneralScript
 
 		// Goddess Saule
 		//-------------------------------------------------------------------------
-		AddConditionalNpc(147385, L("Goddess Saule"), "HUEVILLAGE_58_4_SAULE_BEFORE", "f_huevillage_58_4", 21.42, -186.01, 0, c => c.Quests.HasCompleted(GirlInDanger), async dialog =>
+		// Bound in the sphere until the release cutscene (MQ08) is over, then floating free.
+		DialogFunc sauleDialog = async dialog =>
 		{
 			var character = dialog.Player;
 
@@ -300,7 +305,14 @@ public class FHuevillage584QuestNpcsScript : GeneralScript
 
 			await dialog.Msg(L("I will be able to guide you to the revelation if I use all the strength left in me."));
 			await dialog.Msg(L("That is why you should release me."));
-		});
+		};
+
+		var boundSaule = AddConditionalNpc(147385, L("Goddess Saule"), "HUEVILLAGE_58_4_SAULE_BEFORE", "f_huevillage_58_4", 21.42, -186.01, 0, c => c.Quests.HasCompleted(GirlInDanger) && !IsSauleFreed(c), sauleDialog);
+		boundSaule?.AddEffect(new PlayAnimationEffect("SIT"));
+		boundSaule?.AddEffect(new AttachEffect("I_sphere011_mash", 1.2f, EffectLocation.Bottom));
+
+		var freedSaule = AddConditionalNpc(147385, L("Goddess Saule"), "HUEVILLAGE_58_4_SAULE_AFTER", "f_huevillage_58_4", 21.42, -186.01, 0, IsSauleFreed, sauleDialog);
+		freedSaule?.AddEffect(new PlayAnimationEffect("ASTD", true));
 
 		// Binding Magic Circle at Drugys Courtyard
 		//-------------------------------------------------------------------------
@@ -338,7 +350,7 @@ public class FHuevillage584QuestNpcsScript : GeneralScript
 			}
 
 			await dialog.Msg(L("A binding magic circle, cut into the courtyard stone."));
-		});
+		}).WithSpawnEffect("F_levitation028_smoke", 3f, EffectLocation.Bottom);
 
 		// Binding Magic Circle at Vapsva Vacant Lot
 		//-------------------------------------------------------------------------
@@ -376,7 +388,7 @@ public class FHuevillage584QuestNpcsScript : GeneralScript
 			}
 
 			await dialog.Msg(L("A binding magic circle, laid out on the bare ground of the lot."));
-		});
+		}).WithSpawnEffect("F_levitation028_smoke", 3f, EffectLocation.Bottom);
 
 		// Shrine Offering Tools
 		//-------------------------------------------------------------------------
@@ -424,13 +436,13 @@ public class FHuevillage584QuestNpcsScript : GeneralScript
 			}
 
 			await dialog.Msg(L("A demon barrier laid across the Ishpirki Access Road. The air inside it will not settle."));
-		});
+		}).WithSpawnEffect("F_pattern007_dark_loop", 12f, EffectLocation.Bottom);
 
 		// Stone statues around Saule
 		//-------------------------------------------------------------------------
-		AddConditionalNpc(147388, L("Statue"), "HUEVILLAGE_58_4_MQ01_STONE_STATUE01", "f_huevillage_58_4", 107, -203, 272, c => c.Quests.HasCompleted(new QuestId(18190)) && !c.Quests.Has(new QuestId(18008)));
-		AddConditionalNpc(147387, L("Statue"), "HUEVILLAGE_58_4_MQ01_STONE_STATUE02", "f_huevillage_58_4", -53, -201, 98, c => c.Quests.HasCompleted(new QuestId(18190)) && !c.Quests.Has(new QuestId(18008)));
-		AddConditionalNpc(155052, L("UnvisibleName"), "HUEVILLAGE_58_4_MQ01_VINE01", "f_huevillage_58_4", 28, -188, 148, c => c.Quests.HasCompleted(new QuestId(18190)) && !c.Quests.Has(new QuestId(18008)));
+		AddConditionalNpc(147388, L("Statue"), "HUEVILLAGE_58_4_MQ01_STONE_STATUE01", "f_huevillage_58_4", 107, -203, 272, c => c.Quests.HasCompleted(new QuestId(18190)) && !c.Quests.Has(new QuestId(18008))).WithSpawnEffect("F_smoke143_dark_red", 3f, EffectLocation.Bottom);
+		AddConditionalNpc(147387, L("Statue"), "HUEVILLAGE_58_4_MQ01_STONE_STATUE02", "f_huevillage_58_4", -53, -201, 98, c => c.Quests.HasCompleted(new QuestId(18190)) && !c.Quests.Has(new QuestId(18008))).WithSpawnEffect("F_smoke143_dark_red", 4f, EffectLocation.Top);
+		AddConditionalNpc(155052, L("UnvisibleName"), "HUEVILLAGE_58_4_MQ01_VINE01", "f_huevillage_58_4", 28, -188, 148, c => c.Quests.HasCompleted(new QuestId(18190)) && !c.Quests.Has(new QuestId(18008))).WithSpawnEffect("E_vine2", 1f, EffectLocation.Bottom);
 
 		// Hidden triggers
 		//-------------------------------------------------------------------------
@@ -738,7 +750,7 @@ public class Huevillage584Mq08Quest : QuestScript
 
 		SetPhase(QuestStatus.Possible, "HUEVILLAGE_58_4_SAULE_BEFORE", "f_huevillage_58_4", L("Remove restraining sphere that is trapping Goddess Saule"), L("Use the key to release Goddess Saule from the restraining sphere."));
 		SetPhase(QuestStatus.InProgress, "HUEVILLAGE_58_4_SAULE_BEFORE", "f_huevillage_58_4", L("Remove restraining sphere that is trapping Goddess Saule"), L("Use the key to release Goddess Saule from the restraining sphere."));
-		SetPhase(QuestStatus.Success, "HUEVILLAGE_58_4_SAULE_BEFORE", "f_huevillage_58_4", L("Talk to Goddess Saule"), L("Goddess Saule is freed. Talk to her."));
+		SetPhase(QuestStatus.Success, "HUEVILLAGE_58_4_SAULE_AFTER", "f_huevillage_58_4", L("Talk to Goddess Saule"), L("Goddess Saule is freed. Talk to her."));
 
 		SetTrack(QuestStatus.InProgress, QuestStatus.Success, "HUEVILLAGE_58_4_MQ08_TRACK", 3000);
 
@@ -766,7 +778,7 @@ public class Huevillage584Mq09Quest : QuestScript
 		SetAutoTracked(true);
 		SetCancelable(true);
 
-		SetPhase(QuestStatus.Possible, "HUEVILLAGE_58_4_SAULE_BEFORE", "f_huevillage_58_4", L("Talk to Goddess Saule"), L("Goddess Saule says that Bramble stole the revelation in the Thorn Forest. Move to the Thorn Forest."));
+		SetPhase(QuestStatus.Possible, "HUEVILLAGE_58_4_SAULE_AFTER", "f_huevillage_58_4", L("Talk to Goddess Saule"), L("Goddess Saule says that Bramble stole the revelation in the Thorn Forest. Move to the Thorn Forest."));
 		SetPhase(QuestStatus.InProgress, "THORN20_THORN21", "d_thorn_20", L("Move to Kvailas Forest"), L("Help the believers at Gate Route and Sirdgela Forest and look for the revelation at Kvailas Forest."));
 		SetPhase(QuestStatus.Success, "THORN20_THORN21", "d_thorn_20", L("Move to Kvailas Forest"), L("Help the believers at Gate Route and Sirdgela Forest and look for the revelation at Kvailas Forest."));
 
@@ -801,9 +813,9 @@ public class Huevillage584Mq11Quest : QuestScript
 		SetCancelable(false);
 		SetPossibleWarp(true);
 
-		SetPhase(QuestStatus.Possible, "HUEVILLAGE_58_4_SAULE_BEFORE", "f_huevillage_58_4", L("Ask Goddess Saule about the revelation"), L("You defeated Bramble and obtained the revelation. Return to Goddess Saule to interpret the revelation."));
-		SetPhase(QuestStatus.InProgress, "HUEVILLAGE_58_4_SAULE_BEFORE", "f_huevillage_58_4", L("Ask Goddess Saule about the revelation"), L("You defeated Bramble and obtained the revelation. Return to Goddess Saule to interpret the revelation."));
-		SetPhase(QuestStatus.Success, "HUEVILLAGE_58_4_SAULE_BEFORE", "f_huevillage_58_4", L("Talk to Goddess Saule"), L("The revelation tells you to go to Great King Zachariel's Royal Mausoleum. Talk to the goddess."));
+		SetPhase(QuestStatus.Possible, "HUEVILLAGE_58_4_SAULE_AFTER", "f_huevillage_58_4", L("Ask Goddess Saule about the revelation"), L("You defeated Bramble and obtained the revelation. Return to Goddess Saule to interpret the revelation."));
+		SetPhase(QuestStatus.InProgress, "HUEVILLAGE_58_4_SAULE_AFTER", "f_huevillage_58_4", L("Ask Goddess Saule about the revelation"), L("You defeated Bramble and obtained the revelation. Return to Goddess Saule to interpret the revelation."));
+		SetPhase(QuestStatus.Success, "HUEVILLAGE_58_4_SAULE_AFTER", "f_huevillage_58_4", L("Talk to Goddess Saule"), L("The revelation tells you to go to Great King Zachariel's Royal Mausoleum. Talk to the goddess."));
 
 		SetTrack(QuestStatus.InProgress, QuestStatus.Success, "HUEVILLAGE_58_4_MQ11_TRACK", 2000);
 

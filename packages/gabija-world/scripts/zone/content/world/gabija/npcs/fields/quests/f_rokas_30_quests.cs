@@ -321,7 +321,7 @@ public class FRokas30QuestNpcsScript : GeneralScript
 			}
 
 			await dialog.Msg(L("Leave me here. My legs will not carry me to another altar."));
-		});
+		}).WithSpawnAnimation("STD4");
 
 		// The Chesed Altar
 		//-------------------------------------------------------------------------

@@ -142,7 +142,7 @@ public class DCathedral54QuestNpcsScript : GeneralScript
 			await dialog.Msg(L("The symbol is whole. Whatever the demons were doing to it, they did not finish."));
 			await dialog.CompleteQuest(Mq03);
 			character.LookAround();
-		});
+		}).WithSpawnEffect("F_cleric_energy_blast_cast", 2f, EffectLocation.Bottom);
 
 		// Karuna Altar
 		//-------------------------------------------------------------------------

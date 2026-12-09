@@ -104,7 +104,7 @@ public class DPrison78QuestNpcsScript : GeneralScript
 			}
 
 			await dialog.Msg(L("A mysterious light hangs in the air, and something in it is calling."));
-		});
+		}).WithSpawnEffect("I_light004_green", 7f, EffectLocation.Top);
 
 		// Zanas' Soul, at the Visiting Room
 		//-------------------------------------------------------------------------
@@ -297,7 +297,7 @@ public class DPrison78QuestNpcsScript : GeneralScript
 			dialog.SetPortrait(null);
 			await dialog.Msg(L("I can't move around because of the demon barriers."));
 			await dialog.Msg(L("There's five of them, you see?"));
-		});
+		}).WithSpawnAnimation("soul_std");
 
 		// Visiting Room Tombstones
 		//-------------------------------------------------------------------------

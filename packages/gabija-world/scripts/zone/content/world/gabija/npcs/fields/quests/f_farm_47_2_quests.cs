@@ -71,6 +71,16 @@ public class FFarm472QuestNpcsScript : GeneralScript
 		{ 848.00, -1353.70 }, { 87.35, -919.13 }, { 310.29, -1335.70 }, { 1068.19, -1518.69 },
 	};
 
+	/// <summary>
+	/// Returns true once the given quest reached its Success stage, which is
+	/// when the original data reveals NPCs that start out hidden.
+	/// </summary>
+	private static bool IsShownAfter(Character character, int questId)
+	{
+		var id = new QuestId(questId);
+		return character.Quests.HasCompleted(id) || (character.Quests.IsActive(id) && character.Quests.IsCompletable(id));
+	}
+
 	protected override void Load()
 	{
 		// Joana
@@ -756,7 +766,7 @@ public class FFarm472QuestNpcsScript : GeneralScript
 
 		// Baron Secretary Andol's Journal
 		//-------------------------------------------------------------------------
-		AddNpc(147311, L("Baron Secretary Andol's Journal"), "FARM47_2_DIARY", "f_farm_47_2", -1141.06, -1267.80, 90, async dialog =>
+		AddConditionalNpc(147311, L("Baron Secretary Andol's Journal"), "FARM47_2_DIARY", "f_farm_47_2", -1141.06, -1267.80, 90, c => IsShownAfter(c, 40471), async dialog =>
 		{
 			dialog.SetTitle(L("Baron Secretary Andol's Journal"));
 

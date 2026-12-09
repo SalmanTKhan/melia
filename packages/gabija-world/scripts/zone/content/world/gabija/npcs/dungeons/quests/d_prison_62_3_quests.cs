@@ -267,7 +267,7 @@ public class DPrison623QuestNpcsScript : GeneralScript
 			}
 
 			await dialog.Msg(L("All the wounds have yet to heal. We will leave when we are able to walk."));
-		});
+		}).WithSpawnAnimation("sit_loop");
 
 		// Priest Gelija
 		//-------------------------------------------------------------------------
@@ -493,7 +493,7 @@ public class DPrison623QuestNpcsScript : GeneralScript
 
 			character.Quests.Start(Sq04);
 			character.LookAround();
-		});
+		}).WithSpawnEffect("F_light096_red_loop", 2f, EffectLocation.Middle);
 
 		for (var i = 0; i < CageBars.GetLength(0); ++i)
 			AddConditionalNpc((int)CageBars[i, 0], "UnvisibleName", "PRISON_62_3_KERBEROS_BARS_" + (i + 1), "d_prison_62_3", CageBars[i, 1], CageBars[i, 2], CageBars[i, 3], c => !c.Quests.Has(Sq04));

@@ -115,7 +115,7 @@ public class FCastle651QuestNpcsScript : GeneralScript
 
 		// The Magic Power Supply Device at the Ishinti Crossroads
 		//-------------------------------------------------------------------------
-		AddConditionalNpc(155105, L("Demonic Power Supply Device"), "CASTLE651_MQ_05_PILLAR", "f_castle_65_1", 46.02, 534.29, 90, c => !IsDeviceDestroyed(c));
+		AddConditionalNpc(155105, L("Demonic Power Supply Device"), "CASTLE651_MQ_05_PILLAR", "f_castle_65_1", 46.02, 534.29, 90, c => !IsDeviceDestroyed(c)).WithSpawnAnimation("event_loop");
 		AddConditionalNpc(155116, L("Wreckage of the Demonic Power Supply Device"), "CASTLE651_MQ_05_PILLAR_B", "f_castle_65_1", 46.02, 534.29, 90, IsDeviceDestroyed);
 
 		for (var i = 0; i < OrbSpots.GetLength(0); ++i)

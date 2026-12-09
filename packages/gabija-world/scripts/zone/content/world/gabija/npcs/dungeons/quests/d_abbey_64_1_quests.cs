@@ -430,7 +430,7 @@ public class DAbbey641QuestNpcsScript : GeneralScript
 			}
 
 			await dialog.Msg(L("Help me... I have no strength left in my body..."));
-		});
+		}).WithSpawnAnimation("event_sit");
 
 		// Experiment Victim Fils
 		//-------------------------------------------------------------------------
@@ -482,7 +482,7 @@ public class DAbbey641QuestNpcsScript : GeneralScript
 				await dialog.Msg(L("How can someone call themselves human and do something so... atrocious? Not even demons are this evil..."));
 			else
 				await dialog.Msg(L("Run away while you can... They're doing horrible experiments here..."));
-		});
+		}).WithSpawnAnimation("event_sit");
 
 		// The experiment victims' relics at the Raundona Circle Hall
 		//-------------------------------------------------------------------------
@@ -568,7 +568,7 @@ public class DAbbey641QuestNpcsScript : GeneralScript
 
 		// Invisible walls
 		//-------------------------------------------------------------------------
-		AddConditionalNpc(MonsterId.HiddenWall_40_50_100, "", "ABBEY641_MQ_HIDDENWAL", "d_abbey_64_1", -251.61, -933.42, 90, c => !IsPastProgress(c, Mq020));
+		AddConditionalNpc(MonsterId.HiddenWall_40_50_100, "", "ABBEY641_MQ_HIDDENWAL", "d_abbey_64_1", -251.61, -933.42, 90, c => !IsPastProgress(c, Mq020)).WithSpawnEffect("F_light081_ground_orange2", 1.2f, EffectLocation.Bottom);
 		AddConditionalNpc(MonsterId.HiddenWall_10_170_300, "", "ABBEY641_HIDDENWALL", "d_abbey_64_1", -428.67, -2000.60, 44, c => !IsPastProgress(c, Mq050));
 	}
 

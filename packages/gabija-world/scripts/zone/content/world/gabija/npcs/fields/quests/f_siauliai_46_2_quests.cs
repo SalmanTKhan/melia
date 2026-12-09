@@ -376,7 +376,7 @@ public class FSiauliai462QuestNpcsScript : GeneralScript
 			}
 
 			await dialog.Msg(L("The goddess of destiny, standing beside a tower she can no longer hold shut alone."));
-		});
+		}).WithSpawnAnimation("ASTD");
 
 		// Seal Tower
 		//-------------------------------------------------------------------------

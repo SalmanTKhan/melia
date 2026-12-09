@@ -97,28 +97,28 @@ public class DCmine6QuestNpcsScript : GeneralScript
 			}
 
 			await dialog.Msg(L("We will find our own way out from here. Go on ahead."));
-		});
+		}).WithSpawnAnimation("EVENT_LOOP");
 
 		// Girl
 		//-------------------------------------------------------------------------
 		AddConditionalNpc(47236, L("Girl"), "MINE_3_GIRL", "d_cmine_6", -1207, 87, 72, IsVillagerFreed, async dialog =>
 		{
 			await dialog.Msg(L("I want to go home. Is the road outside safe now?"));
-		});
+		}).WithSpawnAnimation("EVENT_LOOP");
 
 		// Village Aunt
 		//-------------------------------------------------------------------------
 		AddConditionalNpc(20114, L("Village Aunt"), "D_CMINE_NPC01", "d_cmine_6", -1170, 120, 77, IsVillagerFreed, async dialog =>
 		{
 			await dialog.Msg(L("They kept us down here in the dark for days. I never want to see a crystal again."));
-		});
+		}).WithSpawnAnimation("EVENT_LOOP");
 
 		// Village Girl
 		//-------------------------------------------------------------------------
 		AddConditionalNpc(147473, L("Village Girl"), "D_CMINE_NPC02", "d_cmine_6", -1200, 98, 5, IsVillagerFreed, async dialog =>
 		{
 			await dialog.Msg(L("You came all the way down here for us? Thank you."));
-		});
+		}).WithSpawnAnimation("EVENT_LOOP");
 
 		// Captive villagers
 		//-------------------------------------------------------------------------

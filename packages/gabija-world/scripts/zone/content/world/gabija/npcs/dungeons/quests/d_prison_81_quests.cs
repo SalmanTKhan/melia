@@ -150,7 +150,7 @@ public class DPrison81QuestNpcsScript : GeneralScript
 			dialog.SetPortrait(null);
 			await dialog.Msg(L("We need the memories of my spirit that's in the workshop."));
 			await dialog.Msg(L("It'll have important clues about the revelation."));
-		});
+		}).WithSpawnAnimation("soul_std");
 
 		// The Individual Workshop cell walls
 		//-------------------------------------------------------------------------
@@ -163,7 +163,7 @@ public class DPrison81QuestNpcsScript : GeneralScript
 
 		// The demon magic across the Workshop
 		//-------------------------------------------------------------------------
-		AddConditionalNpc(147455, "UnvisibleName", "PRISON_81_OBJ_2", "d_prison_81", -607, -734, 90, this.IsTheWayBlocked);
+		AddConditionalNpc(147455, "UnvisibleName", "PRISON_81_OBJ_2", "d_prison_81", -607, -734, 90, this.IsTheWayBlocked).WithSpawnEffect("F_ground_change_dark", 26f, EffectLocation.Bottom).WithSpawnEffect("I_pattern003_explosion_mash_violet", 13f, EffectLocation.Bottom);
 
 		// The Magic Circle of Restrainment
 		//-------------------------------------------------------------------------
@@ -195,7 +195,7 @@ public class DPrison81QuestNpcsScript : GeneralScript
 			}
 
 			await dialog.Msg(L("A magic circle holding a soul in place."));
-		});
+		}).WithSpawnEffect("I_pattern003_explosion_mash_violet2", 4f, EffectLocation.Bottom);
 
 		// Zanas' Soul, at the watchtower
 		//-------------------------------------------------------------------------
@@ -300,7 +300,7 @@ public class DPrison81QuestNpcsScript : GeneralScript
 			dialog.SetPortrait(null);
 			await dialog.Msg(L("I'm glad you came before it was too late."));
 			await dialog.Msg(L("I bet Goddess Laima is the one who guided you here."));
-		});
+		}).WithSpawnAnimation("soul_std");
 
 		// Light Crystals
 		//-------------------------------------------------------------------------
@@ -423,7 +423,7 @@ public class DPrison81QuestNpcsScript : GeneralScript
 			dialog.SetPortrait(null);
 			await dialog.Msg(L("We're almost done gathering up my spirits."));
 			await dialog.Msg(L("We'll find the revelation in no time."));
-		});
+		}).WithSpawnAnimation("soul_std");
 
 		// The Punishment Room's Secret Device
 		//-------------------------------------------------------------------------

@@ -86,12 +86,6 @@ public class Huevillage584Mq08Track : TrackScript
 				RemoveTrackActor(character, track, 1);
 				RemoveTrackActor(character, track, 2);
 				break;
-			case 54:
-				RemoveTrackActor(character, track, 1);
-				RemoveTrackActor(character, track, 2);
-				CreateBattleBoxInLayer(character, track);
-				SetTrackTendency(character, track);
-				break;
 		}
 
 		await base.OnProgress(character, track, frame);

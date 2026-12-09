@@ -215,7 +215,7 @@ public class DPrison80QuestNpcsScript : GeneralScript
 
 			dialog.SetPortrait(null);
 			await dialog.Msg(L("We need to be really careful from now on."));
-		});
+		}).WithSpawnAnimation("soul_std");
 
 		// The Hanging Room's Secret Device
 		//-------------------------------------------------------------------------
@@ -338,7 +338,7 @@ public class DPrison80QuestNpcsScript : GeneralScript
 			}
 
 			await dialog.Msg(L("Grinender's magic circle, sealing off the Common Room."));
-		});
+		}).WithSpawnEffect("F_summon_ground_red", 8f, EffectLocation.Bottom).WithSpawnEffect("F_levitation032_red_loop", 8f, EffectLocation.Bottom);
 
 		// Zanas' Soul, at the Common Room
 		//-------------------------------------------------------------------------
@@ -429,7 +429,7 @@ public class DPrison80QuestNpcsScript : GeneralScript
 			dialog.SetPortrait(null);
 			await dialog.Msg(L("The demons gotta be out of their minds by now."));
 			await dialog.Msg(L("We should move."));
-		});
+		}).WithSpawnAnimation("soul_std");
 
 		// The Regular Prison Cell's Secret Device
 		//-------------------------------------------------------------------------

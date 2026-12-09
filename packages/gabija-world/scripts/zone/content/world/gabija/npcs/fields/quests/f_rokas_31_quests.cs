@@ -65,7 +65,7 @@ public class FRokas31QuestNpcsScript : GeneralScript
 			}
 
 			await dialog.Msg(L("What are you waiting for? Nothing good will come out when you drag time."));
-		});
+		}).WithSpawnEffect("I_smoke013_dark", 1f, EffectLocation.Bottom);
 
 		// Rexipher, past the parvise
 		//-------------------------------------------------------------------------
@@ -214,7 +214,7 @@ public class FRokas31QuestNpcsScript : GeneralScript
 			}
 
 			await dialog.Msg(L("I will pray for the goddess to bless you."));
-		});
+		}).WithSpawnAnimation("INJURY2");
 
 		// The Treasure Chest of the Traceless Ruins
 		//-------------------------------------------------------------------------
@@ -352,7 +352,7 @@ public class FRokas31QuestNpcsScript : GeneralScript
 			}
 
 			await dialog.Msg(L("One guard on a crossroads this size. Whoever drew up that roster has never stood on it."));
-		});
+		}).WithSpawnAnimation("INJURY3");
 
 		// Hidden triggers
 		//-------------------------------------------------------------------------

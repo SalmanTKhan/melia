@@ -492,7 +492,7 @@ public class FBracken633QuestNpcsScript : GeneralScript
 			await dialog.Msg(L("It seems the bones are fine but... We should go somewhere safe after getting some rest."));
 		});
 
-		AddConditionalNpc(152066, "UnvisibleName", "BRACKEN633_TRAP", "f_bracken_63_3", -137.69, -152.56, 16, c => !c.Quests.HasCompleted(Sq010));
+		AddConditionalNpc(152066, "UnvisibleName", "BRACKEN633_TRAP", "f_bracken_63_3", -137.69, -152.56, 16, c => !c.Quests.HasCompleted(Sq010)).WithSpawnAnimation("atk");
 
 		// Shield Creation Devices and the Demon Cauldrons at Ruivara Field
 		//-------------------------------------------------------------------------

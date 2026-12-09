@@ -81,7 +81,7 @@ public class F3Cmlake83QuestNpcsScript : GeneralScript
 		{
 			dialog.SetTitle(L("Town Youth"));
 			await dialog.Msg(L("Thank you so much for saving me. I should have stopped our chief... It was my mistake."));
-		});
+		}).WithSpawnAnimation("event_idle");
 
 		AddConditionalNpc(147482, L("Town Youth"), "3CMLAKE_83_PEOPLE6", "f_3cmlake_83", -37.29, 129.69, 346, c => c.Quests.Has(Mq04) || c.Quests.HasCompleted(Mq04), async dialog =>
 		{

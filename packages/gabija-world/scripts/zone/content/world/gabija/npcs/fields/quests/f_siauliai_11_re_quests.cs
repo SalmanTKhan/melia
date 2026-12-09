@@ -443,7 +443,7 @@ public class FSiauliai11ReQuestNpcsScript : GeneralScript
 			}
 
 			await dialog.Msg(L("I... I can't keep holding on. Please... Search the campsite..."));
-		});
+		}).WithSpawnAnimation("sit_loop");
 
 		// The priests' camp on Groundsle Hill
 		//-------------------------------------------------------------------------

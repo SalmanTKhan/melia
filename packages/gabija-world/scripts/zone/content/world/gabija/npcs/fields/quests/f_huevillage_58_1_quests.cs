@@ -257,7 +257,7 @@ public class FHuevillage581QuestNpcsScript : GeneralScript
 
 			await dialog.Msg(L("I will move again if I take a little rest."));
 			await dialog.Msg(L("But first, the portal..."));
-		});
+		}).WithSpawnAnimation("SIT3");
 
 		// Nugria Altar
 		//-------------------------------------------------------------------------

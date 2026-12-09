@@ -275,7 +275,7 @@ public class DPrison79QuestNpcsScript : GeneralScript
 			dialog.SetPortrait(null);
 			await dialog.Msg(L("We'll need memories if we're going to get the Revelatin back."));
 			await dialog.Msg(L("I should round up my spirits."));
-		});
+		}).WithSpawnAnimation("soul_std");
 
 		// The Warehouse No. 3 Secret Device
 		//-------------------------------------------------------------------------
@@ -391,7 +391,7 @@ public class DPrison79QuestNpcsScript : GeneralScript
 			dialog.SetPortrait(null);
 			await dialog.Msg(L("I don't know what I'd do if the demons had found me first while I was hiding."));
 			await dialog.Msg(L("Fortunately you're here now, I'm glad."));
-		});
+		}).WithSpawnAnimation("soul_std");
 
 		// The piles of junk in Warehouse No. 2
 		//-------------------------------------------------------------------------

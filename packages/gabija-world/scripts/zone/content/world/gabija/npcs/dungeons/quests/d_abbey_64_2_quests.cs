@@ -409,7 +409,7 @@ public class DAbbey642QuestNpcsScript : GeneralScript
 			}
 
 			await dialog.Msg(L("My family... I should go back to them..."));
-		});
+		}).WithSpawnAnimation("std6");
 
 		// Hilbeth's backpack in the Tebeti Small Corridor
 		//-------------------------------------------------------------------------
@@ -551,7 +551,7 @@ public class DAbbey642QuestNpcsScript : GeneralScript
 			}
 
 			await dialog.Msg(L("I am so bitter and resentful about myself... How I could only watch as the demons defiled the monastery..."));
-		});
+		}).WithSpawnAnimation("sit_loop");
 
 		// Holy relic fragments at Gaile Chapel
 		//-------------------------------------------------------------------------

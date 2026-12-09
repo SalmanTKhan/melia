@@ -392,7 +392,7 @@ public class FGele572QuestNpcsScript : GeneralScript
 
 		// Vines binding the Wild Carnivore
 		//-------------------------------------------------------------------------
-		AddConditionalNpc(57271, L("Vine"), "GELE572_BOSS_LOCK", "f_gele_57_2", 1012, 1668, 21, IsCarnivoreBound);
+		AddConditionalNpc(57271, L("Vine"), "GELE572_BOSS_LOCK", "f_gele_57_2", 1012, 1668, 21, IsCarnivoreBound).WithSpawnAnimation("ATK2_LOOP");
 		AddConditionalNpc(57271, L("Vine"), "GELE572_BOSS_LOCK_2", "f_gele_57_2", 1004, 1675, 9, IsCarnivoreBound);
 		AddConditionalNpc(57271, L("Vine"), "GELE572_BOSS_LOCK_3", "f_gele_57_2", 1012, 1661, 94, IsCarnivoreBound);
 

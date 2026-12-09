@@ -457,7 +457,7 @@ public class DUnderfortress66QuestNpcsScript : GeneralScript
 		AddConditionalNpc(20019, L("Royal Army Guard"), "UNDER66_MQ04_4", "d_underfortress_66", 1465, 409, 48, c => !c.Quests.HasCompleted(Mq040));
 		AddConditionalNpc(20019, L("Royal Army Guard"), "UNDER66_MQ04_5", "d_underfortress_66", 1537, 350, 114, c => !c.Quests.HasCompleted(Mq040));
 		AddConditionalNpc(20019, L("Royal Army Guard"), "UNDER66_MQ04_6", "d_underfortress_66", 1511, 334, 176, c => !c.Quests.HasCompleted(Mq040));
-		AddConditionalNpc(20019, L("Royal Army Guard"), "UNDER66_MQ05", "d_underfortress_66", 1911, 438, 90, c => c.Quests.HasCompleted(Mq040) && !c.Quests.HasCompleted(Mq060));
+		AddConditionalNpc(20019, L("Royal Army Guard"), "UNDER66_MQ05", "d_underfortress_66", 1911, 438, 90, c => c.Quests.HasCompleted(Mq040) && !c.Quests.HasCompleted(Mq060)).WithSpawnAnimation("INJURY1");
 		AddConditionalNpc(20019, L("Royal Army Guard"), "UNDER66_MQ05_2", "d_underfortress_66", 1993, 327, 268, c => c.Quests.HasCompleted(Mq040) && !c.Quests.HasCompleted(Mq060));
 		AddConditionalNpc(20019, L("Royal Army Guard"), "UNDER66_MQ05_3", "d_underfortress_66", 1827, 276, 180, c => c.Quests.HasCompleted(Mq040) && !c.Quests.HasCompleted(Mq060));
 		AddConditionalNpc(20019, L("Royal Army Guard"), "UNDER66_MQ05_4", "d_underfortress_66", 1871, 478, 206, c => c.Quests.HasCompleted(Mq040) && !c.Quests.HasCompleted(Mq060));

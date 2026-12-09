@@ -267,7 +267,7 @@ public class DFiretower44QuestNpcsScript : GeneralScript
 			}
 
 			await dialog.Msg(L("Go on up. I will hold the tower from here."));
-		});
+		}).WithSpawnAnimation("event_loop");
 
 		// Furry Odd, in the resting area
 		//-------------------------------------------------------------------------

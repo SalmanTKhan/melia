@@ -267,7 +267,7 @@ public class DAbbey643QuestNpcsScript : GeneralScript
 			character.StartBuff(BuffId.ABBAY643_MQ3_BUFF, 1, 0, TimeSpan.FromSeconds(30), dialog.Npc);
 			dialog.Npc.PlayEffect("F_pc_making_finish_white", 1f, heightOffset: EffectLocation.Top);
 			character.AddonMessage(AddonMessage.NOTICE_Dm_Clear, L("Acquired Protective Membrane"), 3);
-		});
+		}).WithSpawnEffect("F_lineup015_blue", 1f, EffectLocation.Bottom);
 
 		for (var i = 0; i < CrystalCircles.GetLength(0); ++i)
 			AddConditionalNpc(47124, "UnvisibleName", "ABBEY643_MQ03_CIRCLE_" + (i + 1), "d_abbey_64_3", CrystalCircles[i, 0], CrystalCircles[i, 1], 90, c => !c.Quests.HasCompleted(Mq030));
@@ -591,7 +591,7 @@ public class DAbbey643QuestNpcsScript : GeneralScript
 			character.LookAround();
 		});
 
-		AddConditionalNpc(103006, L("Protection Barrier Crystal"), "ABBEY643_MAGIC_CRYSTAL", "d_abbey_64_3", -1415.56, 116.93, 90, c => c.Quests.IsCompletable(Sq040) || c.Quests.HasCompleted(Sq040));
+		AddConditionalNpc(103006, L("Protection Barrier Crystal"), "ABBEY643_MAGIC_CRYSTAL", "d_abbey_64_3", -1415.56, 116.93, 90, c => c.Quests.IsCompletable(Sq040) || c.Quests.HasCompleted(Sq040)).WithSpawnEffect("F_light089_green", 0.5f, EffectLocation.Bottom);
 
 		// The Giant Bracken Spore Breeding Device in Sotras Chapel
 		//-------------------------------------------------------------------------

@@ -188,7 +188,7 @@ public class FCastle653QuestNpcsScript : GeneralScript
 		// The Government Ruins and the Life Absorbing Altar
 		//-------------------------------------------------------------------------
 		AddNpc(155106, "UnvisibleName", "CASTLE653_ALTAR", "f_castle_65_3", 99.75, -142.96, 80);
-		AddConditionalNpc(155113, L("Mage Melchioras"), "CASTLE653_MQ_04_5", "f_castle_65_3", 102.15, -148.15, 0, c => c.Quests.Has(Mq04) && !IsMelchiorasFreed(c));
+		AddConditionalNpc(155113, L("Mage Melchioras"), "CASTLE653_MQ_04_5", "f_castle_65_3", 102.15, -148.15, 0, c => c.Quests.Has(Mq04) && !IsMelchiorasFreed(c)).WithSpawnAnimation("down");
 		AddConditionalNpc(57411, "UnvisibleName", "CASTLE653_MQ_05_3", "f_castle_65_3", 103.09, -152.36, 357, IsMelchiorasFreed);
 
 		AddConditionalNpc(155095, L("Revelator Yane"), "CASTLE653_MQ_05_1", "f_castle_65_3", 57.50, -176.52, 65, c => c.Quests.Has(Mq04) && !c.Quests.Has(Mq09), this.YaneAtRuins);

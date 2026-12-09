@@ -109,6 +109,13 @@ namespace Melia.Zone.World.Actors.Characters.Components
 			if (!await this.WaitForDialogClose())
 				return false;
 
+			// The quest can move on while the delay or the dialog runs - an
+			// item objective picked up, a GM command - and the status that
+			// ends the track is only ever set once. A track started past it
+			// would never end, so it's dropped instead.
+			if (this.IsQuestPastTrack(questId, onStart, onComplete))
+				return false;
+
 			var party = partyPlay ? this.Character.Connection?.Party : null;
 
 			Track track;
@@ -150,6 +157,25 @@ namespace Melia.Zone.World.Actors.Characters.Components
 			this.TrackStarted?.Invoke(this.Character, this.ActiveTrack);
 
 			return true;
+		}
+
+		/// <summary>
+		/// Returns true if the track's quest already reached the status that
+		/// ends the track, or was completed altogether.
+		/// </summary>
+		/// <param name="questId"></param>
+		/// <param name="onStart"></param>
+		/// <param name="onComplete"></param>
+		/// <returns></returns>
+		private bool IsQuestPastTrack(int questId, QuestStatus onStart, QuestStatus onComplete)
+		{
+			if (questId == 0 || onComplete <= onStart)
+				return false;
+
+			if (this.Character.Quests.TryGetById(questId, out var quest))
+				return quest.Status >= onComplete;
+
+			return onStart > QuestStatus.Possible && this.Character.Quests.HasCompleted(new QuestId(questId));
 		}
 
 		/// <summary>

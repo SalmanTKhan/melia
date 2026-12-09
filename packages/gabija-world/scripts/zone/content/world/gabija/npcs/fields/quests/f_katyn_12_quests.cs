@@ -328,7 +328,7 @@ public class FKatyn12QuestNpcsScript : GeneralScript
 				await dialog.Msg(L("Oh, if you guide me to the Owl Statue, I'll gladly follow."));
 				character.AddonMessage(AddonMessage.NOTICE_Dm_Scroll, L("Bring the lost spirit to the Frail Owl Sculpture."), 7);
 			}
-		});
+		}).WithSpawnEffect("F_light055_orange", 1.3f, EffectLocation.Middle);
 	}
 
 	/// <summary>

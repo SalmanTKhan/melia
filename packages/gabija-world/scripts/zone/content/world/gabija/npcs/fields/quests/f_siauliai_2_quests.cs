@@ -37,6 +37,16 @@ public class FSiauliai2QuestNpcsScript : GeneralScript
 	private const int SupplyCratePlaced = 11;
 	private const string SupplyCrateVar = "Gabija.Quests.Act2Diss1.Crate";
 
+	/// <summary>
+	/// Returns true once the given quest reached its Success stage, which is
+	/// when the original data reveals NPCs that start out hidden.
+	/// </summary>
+	private static bool IsShownAfter(Character character, int questId)
+	{
+		var id = new QuestId(questId);
+		return character.Quests.HasCompleted(id) || (character.Quests.IsActive(id) && character.Quests.IsCompletable(id));
+	}
+
 	protected override void Load()
 	{
 		// Knight Ares
@@ -248,7 +258,7 @@ public class FSiauliai2QuestNpcsScript : GeneralScript
 
 		// Supply Officer
 		//-------------------------------------------------------------------------
-		AddNpc(20016, L("Supply Officer"), "SIAUL_EAST_SUPPLY_MANAGER", "f_siauliai_2", 660.71, -453.27, 0, async dialog =>
+		AddConditionalNpc(20016, L("Supply Officer"), "SIAUL_EAST_SUPPLY_MANAGER", "f_siauliai_2", 660.71, -453.27, 0, c => IsShownAfter(c, 1034), async dialog =>
 		{
 			var character = dialog.Player;
 
@@ -511,7 +521,7 @@ public class FSiauliai2QuestNpcsScript : GeneralScript
 
 		// Eastern Woods Scout
 		//-------------------------------------------------------------------------
-		AddNpc(10032, L("Eastern Woods Scout"), "SIAUL_EAST_SOLDIER8", "f_siauliai_2", 1242, 339, 0, async dialog =>
+		AddConditionalNpc(10032, L("Eastern Woods Scout"), "SIAUL_EAST_SOLDIER8", "f_siauliai_2", 1242, 339, 0, c => IsShownAfter(c, 1039) || IsShownAfter(c, 1040), async dialog =>
 		{
 			var character = dialog.Player;
 

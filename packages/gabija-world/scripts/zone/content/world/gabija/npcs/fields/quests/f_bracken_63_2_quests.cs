@@ -246,7 +246,7 @@ public class FBracken632QuestNpcsScript : GeneralScript
 			}
 
 			await dialog.Msg(L("Don't hurt me!"));
-		});
+		}).WithSpawnAnimation("event_sit2");
 
 		// Tess and Rose after the demons were driven off
 		//-------------------------------------------------------------------------

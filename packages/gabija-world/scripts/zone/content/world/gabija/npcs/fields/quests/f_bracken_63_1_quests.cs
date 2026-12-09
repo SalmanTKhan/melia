@@ -242,7 +242,7 @@ public class FBracken631QuestNpcsScript : GeneralScript
 		//-------------------------------------------------------------------------
 		AddConditionalNpc(153128, L("Laswi"), "BRACKEN631_DOG", "f_bracken_63_1", -83.48, -127.24, 35, c => c.Quests.Has(Mq010) && !c.Quests.Has(Mq030));
 		AddConditionalNpc(153128, L("Laswi"), "BRACKEN631_DOG_02", "f_bracken_63_1", -181.17, -1047.91, 199, c => c.Quests.HasCompleted(Mq030) && !IsCassiusBackAtTheCabin(c));
-		AddConditionalNpc(153128, L("Laswi"), "BRACKEN631_DOG_02_1", "f_bracken_63_1", 80.41, 13.93, 102, IsCassiusBackAtTheCabin);
+		AddConditionalNpc(153128, L("Laswi"), "BRACKEN631_DOG_02_1", "f_bracken_63_1", 80.41, 13.93, 102, IsCassiusBackAtTheCabin).WithSpawnAnimation("pub_sit_std");
 
 		// Traveling Merchant Andres
 		//-------------------------------------------------------------------------
@@ -464,13 +464,13 @@ public class FBracken631QuestNpcsScript : GeneralScript
 		{
 			dialog.SetTitle(L("Traveling Merchant Ales"));
 			await this.FindMerchant(dialog, 2, L("If Laswi is here... What about Rose?"), L("Rose must have escaped too, then. I'm going back to the Herb Gatherers Cabin!"));
-		});
+		}).WithSpawnAnimation("sit");
 
 		AddConditionalNpc(155036, L("Traveling Merchant Krens"), "BRACKEN631_MQ3TRADESMAN03", "f_bracken_63_1", -345.49, -2030.07, 90, c => IsMerchantHiding(c, 3), async dialog =>
 		{
 			dialog.SetTitle(L("Traveling Merchant Krens"));
 			await this.FindMerchant(dialog, 3, L("Hey, it's Laswi! Did you come find me?"), L("Thank you so much for finding me. I was so scared..."));
-		});
+		}).WithSpawnAnimation("sit");
 
 		AddConditionalNpc(152065, L("Traveling Merchant Ramille"), "BRACKEN631_MQ3TRADESMAN01_1", "f_bracken_63_1", 9.93, -438.92, 189, c => IsMerchantBack(c, 1), async dialog =>
 		{
@@ -565,7 +565,7 @@ public class FBracken631QuestNpcsScript : GeneralScript
 			}
 
 			await dialog.Msg(L("Everyone looks safe now. I was so scared earlier, you can say I almost returned to the goddess and back again."));
-		});
+		}).WithSpawnAnimation("sit");
 
 		// Herbalist Tales
 		//-------------------------------------------------------------------------

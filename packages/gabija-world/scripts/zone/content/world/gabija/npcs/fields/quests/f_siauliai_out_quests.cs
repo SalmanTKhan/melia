@@ -39,6 +39,16 @@ public class FSiauliaiOutQuestNpcsScript : GeneralScript
 	private readonly static QuestId Slate3 = new QuestId(20052);
 	private readonly static QuestId ToGele = new QuestId(50006);
 
+	/// <summary>
+	/// Returns true once the given quest reached its Success stage, which is
+	/// when the original data reveals NPCs that start out hidden.
+	/// </summary>
+	private static bool IsShownAfter(Character character, int questId)
+	{
+		var id = new QuestId(questId);
+		return character.Quests.HasCompleted(id) || (character.Quests.IsActive(id) && character.Quests.IsCompletable(id));
+	}
+
 	protected override void Load()
 	{
 		// Miners' Village Mayor
@@ -277,7 +287,7 @@ public class FSiauliaiOutQuestNpcsScript : GeneralScript
 			}
 
 			await dialog.Msg(L("The wall is barely holding. Mind the monsters while I stand here."));
-		});
+		}).WithSpawnAnimation("ASTD");
 
 		// Healer Lady
 		//-------------------------------------------------------------------------
@@ -384,7 +394,7 @@ public class FSiauliaiOutQuestNpcsScript : GeneralScript
 			}
 
 			await dialog.Msg(L("So many wounded... The goddesses' mercy is far away today."));
-		});
+		}).WithSpawnAnimation("STD_CARE");
 
 		// Refugee
 		//-------------------------------------------------------------------------
@@ -409,7 +419,7 @@ public class FSiauliaiOutQuestNpcsScript : GeneralScript
 			}
 
 			await dialog.Msg(L("Thank you for coming for us. We will be on our way now."));
-		});
+		}).WithSpawnAnimation("IDLE_1");
 
 		// Vaidotas at the Vubbe Outpost
 		//-------------------------------------------------------------------------
@@ -492,7 +502,7 @@ public class FSiauliaiOutQuestNpcsScript : GeneralScript
 
 		// Pharmacist Lady
 		//-------------------------------------------------------------------------
-		AddNpc(147493, L("Pharmacist Lady"), "SOUT_PHARMACY", "f_siauliai_out", -47.85, -1212.51, 90, async dialog =>
+		AddConditionalNpc(147493, L("Pharmacist Lady"), "SOUT_PHARMACY", "f_siauliai_out", -47.85, -1212.51, 90, c => IsShownAfter(c, 8347), async dialog =>
 		{
 			var character = dialog.Player;
 
@@ -643,7 +653,7 @@ public class FSiauliaiOutQuestNpcsScript : GeneralScript
 
 		// Soldier Jace
 		//-------------------------------------------------------------------------
-		AddNpc(20016, L("Soldier Jace"), "SIAULIAIOUT_SOLDIRE_SQ31", "f_siauliai_out", 90.96, -1225.09, 90, async dialog =>
+		AddConditionalNpc(20016, L("Soldier Jace"), "SIAULIAIOUT_SOLDIRE_SQ31", "f_siauliai_out", 90.96, -1225.09, 90, c => IsShownAfter(c, 8080), async dialog =>
 		{
 			var character = dialog.Player;
 
@@ -686,7 +696,7 @@ public class FSiauliaiOutQuestNpcsScript : GeneralScript
 
 		// Soldier Edgar
 		//-------------------------------------------------------------------------
-		AddNpc(20019, L("Soldier Edgar"), "SIAULIAIOUT_SOLDIRE_SQ32", "f_siauliai_out", 429.01, -1201.72, 90, async dialog =>
+		AddConditionalNpc(20019, L("Soldier Edgar"), "SIAULIAIOUT_SOLDIRE_SQ32", "f_siauliai_out", 429.01, -1201.72, 90, c => IsShownAfter(c, 8080), async dialog =>
 		{
 			var character = dialog.Player;
 

@@ -119,9 +119,9 @@ public class FCastle652QuestNpcsScript : GeneralScript
 
 		// The Magic Power Supply Devices hidden around the manor
 		//-------------------------------------------------------------------------
-		AddConditionalNpc(155105, L("Demonic Power Supply Device"), "CASTLE652_MQ_02_PILLAR", "f_castle_65_2", 509.23, -1839.06, 90, c => c.Quests.IsCompletable(Mq02) || FCastle653QuestNpcsScript.IsManorPillarStanding(c, 1));
-		AddConditionalNpc(155105, L("Demonic Power Supply Device"), "CASTLE652_MQ_04_PILLAR", "f_castle_65_2", 433.11, 1283.32, 90, c => IsWorkshopPillarRevealed(c) || FCastle653QuestNpcsScript.IsManorPillarStanding(c, 2));
-		AddConditionalNpc(155105, L("Demonic Power Supply Device"), "CASTLE652_MQ_PILLAR_EX", "f_castle_65_2", 1987.75, 1009.20, 90, c => c.Quests.HasCompleted(Mq05) && !FCastle653QuestNpcsScript.IsManorPillarDestroyed(c, 3));
+		AddConditionalNpc(155105, L("Demonic Power Supply Device"), "CASTLE652_MQ_02_PILLAR", "f_castle_65_2", 509.23, -1839.06, 90, c => c.Quests.IsCompletable(Mq02) || FCastle653QuestNpcsScript.IsManorPillarStanding(c, 1)).WithSpawnAnimation("event_loop");
+		AddConditionalNpc(155105, L("Demonic Power Supply Device"), "CASTLE652_MQ_04_PILLAR", "f_castle_65_2", 433.11, 1283.32, 90, c => IsWorkshopPillarRevealed(c) || FCastle653QuestNpcsScript.IsManorPillarStanding(c, 2)).WithSpawnAnimation("event_loop");
+		AddConditionalNpc(155105, L("Demonic Power Supply Device"), "CASTLE652_MQ_PILLAR_EX", "f_castle_65_2", 1987.75, 1009.20, 90, c => c.Quests.HasCompleted(Mq05) && !FCastle653QuestNpcsScript.IsManorPillarDestroyed(c, 3)).WithSpawnAnimation("event_loop");
 
 		AddConditionalNpc(155116, L("Wreckage of the Demonic Power Supply Device"), "CASTLE653_SQ_02_PILLAR1", "f_castle_65_2", 509.23, -1839.06, 90, c => FCastle653QuestNpcsScript.IsManorPillarDestroyed(c, 1));
 		AddConditionalNpc(155116, L("Wreckage of the Demonic Power Supply Device"), "CASTLE653_SQ_02_PILLAR2", "f_castle_65_2", 433.11, 1283.32, 90, c => FCastle653QuestNpcsScript.IsManorPillarDestroyed(c, 2));

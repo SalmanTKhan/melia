@@ -338,7 +338,7 @@ public class DCathedral56QuestNpcsScript : GeneralScript
 			character.PlayEffect("F_pc_warp_circle", 1f);
 			character.PlayEffect("F_pc_warp_light", 1f);
 			character.Warp("d_cathedral_54", 1542.78, 0.19, -2296.36);
-		});
+		}).WithSpawnEffect("F_circle25", 5f, EffectLocation.Bottom);
 
 		// The door to Pasala Altar
 		//-------------------------------------------------------------------------

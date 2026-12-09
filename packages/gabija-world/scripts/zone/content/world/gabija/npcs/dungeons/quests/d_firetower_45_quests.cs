@@ -142,7 +142,7 @@ public class DFiretower45QuestNpcsScript : GeneralScript
 			}
 
 			await dialog.Msg(L("Go on to the Great Cathedral. Pilgrim's Way is the road to it, and it leaves from Fedimian."));
-		});
+		}).WithSpawnAnimation("ASTD");
 
 		// Grita, once the tower is hers to keep
 		//-------------------------------------------------------------------------

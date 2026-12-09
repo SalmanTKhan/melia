@@ -121,7 +121,7 @@ public class DPrison82QuestNpcsScript : GeneralScript
 			dialog.SetPortrait(null);
 			await dialog.Msg(L("Something's wrong."));
 			await dialog.Msg(L("I have this weird feeling."));
-		});
+		}).WithSpawnAnimation("soul_std");
 
 		// Zanas' Soul, at the Incinerator
 		//-------------------------------------------------------------------------
@@ -271,7 +271,7 @@ public class DPrison82QuestNpcsScript : GeneralScript
 			dialog.SetPortrait(null);
 			await dialog.Msg(L("Nebulas is not one to be joked with."));
 			await dialog.Msg(L("We should hurry."));
-		});
+		}).WithSpawnAnimation("soul_std");
 
 		// The Observation Detector
 		//-------------------------------------------------------------------------
@@ -336,7 +336,7 @@ public class DPrison82QuestNpcsScript : GeneralScript
 			}
 
 			await dialog.Msg(L("A demon barrier far stronger than the four before it."));
-		});
+		}).WithSpawnEffect("F_pattern008_violet_loop", 2.5f, EffectLocation.Bottom).WithSpawnEffect("F_bg_rize002_violet2", 0.8f, EffectLocation.Bottom);
 
 		// The Incinerator's Secret Device
 		//-------------------------------------------------------------------------
@@ -633,7 +633,7 @@ public class DPrison82QuestNpcsScript : GeneralScript
 			}
 
 			await dialog.Msg(L("There seems to be a sound coming from somewhere."));
-		});
+		}).WithSpawnEffect("I_light004_green", 5f, EffectLocation.Top);
 	}
 
 	/// <summary>

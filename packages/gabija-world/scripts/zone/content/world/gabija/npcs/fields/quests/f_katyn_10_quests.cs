@@ -281,7 +281,7 @@ public class FKatyn10QuestNpcsScript : GeneralScript
 			character.LookAround();
 
 			await Task.CompletedTask;
-		});
+		}).WithSpawnAnimation("ON_RED");
 
 		AddConditionalNpc(147501, L("Mind Control Tower"), "KATYN_10_OBJ_03_AFTER", "f_katyn_10", 1232.32, 449.71, 0, IsTowerDestroyed);
 
@@ -300,7 +300,7 @@ public class FKatyn10QuestNpcsScript : GeneralScript
 
 			character.PlayEffect("F_buff_basic009_blue", 1f);
 			character.Quests.CompleteObjective(Mq11, "gatherEnergy");
-		});
+		}).WithSpawnEffect("I_light015_yellow", 4f, EffectLocation.Top);
 
 		// Locked Chest
 		//-------------------------------------------------------------------------
