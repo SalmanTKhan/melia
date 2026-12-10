@@ -215,6 +215,22 @@ namespace Melia.Zone.Network
 				charDbId = character.DbId;
 
 				var map = ZoneServer.Instance.World.GetMap(character.MapId);
+
+				// Characters saved inside an instance map (e.g. before
+				// the instance-save fix) can't return to it after a
+				// restart; send them to their city return location.
+				if ((map == null || map.IsInstance) && ZoneServer.Instance.Data.MapDb.TryFind(character.MapId, out var savedMapData) && savedMapData.Type == MapType.Instance)
+				{
+					var returnLocation = character.GetCityReturnLocation();
+					if (ZoneServer.Instance.World.TryGetMap(returnLocation.MapId, out var returnMap))
+					{
+						Log.Info($"CZ_CONNECT: Relocating '{character.Name}' from instance map '{character.MapId}' to '{returnLocation.MapId}'.");
+						character.MapId = returnLocation.MapId;
+						character.Position = returnLocation.Position;
+						map = returnMap;
+					}
+				}
+
 				if (map == null)
 				{
 					Log.Error($"CZ_CONNECT: User '{accountName}' logged on with invalid map ID '{character.MapId}'. Cannot place character in world.");

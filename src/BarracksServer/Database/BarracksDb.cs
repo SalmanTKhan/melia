@@ -294,6 +294,25 @@ namespace Melia.Barracks.Database
 		}
 
 		/// <summary>
+		/// Updates the character's map and position.
+		/// </summary>
+		/// <param name="character"></param>
+		public void UpdateCharacterLocation(Character character)
+		{
+			using (var conn = this.GetConnection())
+			using (var cmd = new UpdateCommand("UPDATE `characters` SET {parameters} WHERE `characterId` = @characterId", conn))
+			{
+				cmd.AddParameter("@characterId", character.DbId);
+				cmd.Set("zone", character.MapId);
+				cmd.Set("x", character.Position.X);
+				cmd.Set("y", character.Position.Y);
+				cmd.Set("z", character.Position.Z);
+
+				cmd.Execute();
+			}
+		}
+
+		/// <summary>
 		/// Returns all characters on given account.
 		/// </summary>
 		/// <param name="accountId"></param>

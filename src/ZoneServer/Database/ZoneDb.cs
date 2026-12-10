@@ -121,6 +121,14 @@ namespace Melia.Zone.Database
 		/// </summary>
 		private const long SlowSaveThresholdMs = 3000;
 
+		/// <summary>
+		/// Returns true if the given map is an on-demand instance map.
+		/// </summary>
+		private static bool IsInstanceMap(int mapId)
+		{
+			return ZoneServer.Instance.Data.MapDb.TryFind(mapId, out var mapData) && mapData.Type == MapType.Instance;
+		}
+
 		public void SavePlayerData(Character character, Account account = null)
 		{
 			if (character == null)
@@ -164,10 +172,23 @@ namespace Melia.Zone.Database
 								cmd.Set("gender", (byte)character.Gender);
 								cmd.Set("hair", character.Hair);
 								cmd.Set("skinColor", character.SkinColor);
-								cmd.Set("zone", character.MapId);
-								cmd.Set("x", character.Position.X);
-								cmd.Set("y", character.Position.Y);
-								cmd.Set("z", character.Position.Z);
+								// Instance maps are created on demand and won't
+								// exist after a restart, so never persist them.
+								// Save the city return location instead, so the
+								// character can always log back in.
+								var saveMapId = character.MapId;
+								var savePos = character.Position;
+								if (IsInstanceMap(character.MapId))
+								{
+									var returnLocation = character.GetCityReturnLocation();
+									saveMapId = returnLocation.MapId;
+									savePos = new Position(returnLocation.X, returnLocation.Y, returnLocation.Z);
+								}
+
+								cmd.Set("zone", saveMapId);
+								cmd.Set("x", savePos.X);
+								cmd.Set("y", savePos.Y);
+								cmd.Set("z", savePos.Z);
 								cmd.Set("dir", character.Direction.DegreeAngle);
 								cmd.Set("exp", character.Exp);
 								cmd.Set("maxExp", character.MaxExp);

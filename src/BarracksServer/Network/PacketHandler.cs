@@ -514,6 +514,21 @@ namespace Melia.Barracks.Network
 				return;
 			}
 
+			// Instance maps are created on demand and don't survive a
+			// restart, so a character saved inside one could never log
+			// in again. Move them to the instance's nearby city.
+			var mapDb = BarracksServer.Instance.Data.MapDb;
+			if (mapDb.TryFind(character.MapId, out var savedMapData) && savedMapData.Type == MapType.Instance)
+			{
+				if ((!string.IsNullOrEmpty(savedMapData.NearbyCity) && mapDb.TryFind(savedMapData.NearbyCity, out var cityData)) || mapDb.TryFind("c_Klaipe", out cityData))
+				{
+					Log.Info("CB_START_GAME: Relocating '{0}' from instance map '{1}' to '{2}'.", character.Name, savedMapData.ClassName, cityData.ClassName);
+					character.MapId = cityData.Id;
+					character.Position = cityData.DefaultPosition;
+					BarracksServer.Instance.Database.UpdateCharacterLocation(character);
+				}
+			}
+
 			// Get zone server info
 			if (!BarracksServer.Instance.ServerList.TryGetZoneServer(character.MapId, channelId, out var zoneServerInfo))
 			{
