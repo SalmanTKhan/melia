@@ -1073,6 +1073,15 @@ namespace Melia.Zone.World.Actors.CombatEntities.Components
 			//   with any trigger areas. Not overly complicated, but
 			//   support needs to be added to the shape classes first.
 
+			// Wait until a character's client has finished loading the map
+			// (login or warp) and dropped its loading screen. Otherwise a
+			// player who appears inside a trigger area fires its enter
+			// trigger while the client is still loading, e.g. showing a
+			// quest turn-in dialog over the loading screen. Since the areas
+			// aren't recorded yet, the enter fires once loading completes.
+			if (this.Entity is Character character && (character.IsWarping || character.Connection?.LoadComplete == false))
+				return;
+
 			_currentTriggerAreas.Clear();
 			this.Entity.Map.GetTriggerableAreasAt(this.Entity.Position, _currentTriggerAreas);
 

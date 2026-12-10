@@ -30,6 +30,7 @@ public class FRokas29QuestNpcsScript : GeneralScript
 	private readonly static QuestId Mq5 = new QuestId(20183);
 	private readonly static QuestId Mq6 = new QuestId(20188);
 	private readonly static QuestId Rokas30Mq1 = new QuestId(20189);
+	private const string TurnInPromptedVar = "Gabija.Rokas29.Mq6TurnInPrompted";
 
 	private readonly static QuestId Vacys1 = new QuestId(1058);
 	private readonly static QuestId Vacys2 = new QuestId(1059);
@@ -293,12 +294,28 @@ public class FRokas29QuestNpcsScript : GeneralScript
 		// The original turn-in is a walk-in trigger (HiddenTrigger6, range 120)
 		// with no clickable NPC, so walking onto the site opens the turn-in,
 		// including the pick-one weapon reward.
-		AddAreaTrigger("f_rokas_29", -368.21, -428.27, 120, args =>
+		// Checked while inside rather than only on entering, so the prompt
+		// still comes up if another dialog was open at the moment the player
+		// walked in or loaded in. It's offered once per visit; step off and
+		// back on to get it again after cancelling.
+		var turnInSpot = AddAreaTrigger("f_rokas_29", -368.21, -428.27, 120);
+		turnInSpot.SetEnterTrigger("ROKAS29_MQ6_TURNIN_ENTER", args =>
 		{
-			if (campsite != null && args.Initiator is Character character && !character.IsDead
-				&& character.Quests.IsActive(Mq6) && character.Quests.IsCompletable(Mq6))
-				character.StartDialog(campsite, this.RexipherLostDialog);
+			if (args.Initiator is Character character)
+				character.Variables.Temp.Remove(TurnInPromptedVar);
+			return Task.CompletedTask;
+		});
+		turnInSpot.SetWhileInsideTrigger("ROKAS29_MQ6_TURNIN_INSIDE", args =>
+		{
+			if (campsite == null || args.Initiator is not Character character || character.IsDead || character.IsWarping)
+				return Task.CompletedTask;
+			if (character.Variables.Temp.Has(TurnInPromptedVar) || character.Connection?.CurrentDialog != null)
+				return Task.CompletedTask;
+			if (!character.Quests.IsActive(Mq6) || !character.Quests.IsCompletable(Mq6))
+				return Task.CompletedTask;
 
+			character.Variables.Temp.Set(TurnInPromptedVar, true);
+			character.StartDialog(campsite, this.RexipherLostDialog);
 			return Task.CompletedTask;
 		});
 
