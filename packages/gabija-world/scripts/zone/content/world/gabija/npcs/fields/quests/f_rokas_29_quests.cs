@@ -1,4 +1,4 @@
-//--- Melia Script ----------------------------------------------------------
+﻿//--- Melia Script ----------------------------------------------------------
 // Rukas Plateau Quest NPCs
 //--- Description -----------------------------------------------------------
 // Historian Rexipher's walk along the four epitaphs of the Great King, and
@@ -29,6 +29,7 @@ public class FRokas29QuestNpcsScript : GeneralScript
 	private readonly static QuestId Mq4Bridge = new QuestId(19340);
 	private readonly static QuestId Mq5 = new QuestId(20183);
 	private readonly static QuestId Mq6 = new QuestId(20188);
+	private readonly static QuestId Rokas30Mq1 = new QuestId(20189);
 
 	private readonly static QuestId Vacys1 = new QuestId(1058);
 	private readonly static QuestId Vacys2 = new QuestId(1059);
@@ -287,22 +288,18 @@ public class FRokas29QuestNpcsScript : GeneralScript
 		//-------------------------------------------------------------------------
 		// The client's turn-in for 20188 is a hidden trigger on the spot Rexipher
 		// vanishes from, so the site itself takes the teeth.
-		AddConditionalNpc(20026, L("Rexipher's Campsite"), "ROKAS29_MQ_REXITHERLOST", "f_rokas_29", -368.21, -428.27, 90, c => c.Quests.IsActive(Mq6), async dialog =>
+		var campsite = AddConditionalNpc(20026, L("Rexipher's Campsite"), "ROKAS29_MQ_REXITHERLOST", "f_rokas_29", -368.21, -428.27, 90, c => c.Quests.IsActive(Mq6), this.RexipherLostDialog);
+
+		// The original turn-in is a walk-in trigger (HiddenTrigger6, range 120)
+		// with no clickable NPC, so walking onto the site opens the turn-in,
+		// including the pick-one weapon reward.
+		AddAreaTrigger("f_rokas_29", -368.21, -428.27, 120, args =>
 		{
-			var character = dialog.Player;
+			if (campsite != null && args.Initiator is Character character && !character.IsDead
+				&& character.Quests.IsActive(Mq6) && character.Quests.IsCompletable(Mq6))
+				character.StartDialog(campsite, this.RexipherLostDialog);
 
-			dialog.SetTitle(L("Rexipher's Campsite"));
-
-			if (character.Quests.IsActive(Mq6) && character.Quests.IsCompletable(Mq6))
-			{
-				await dialog.Msg(L("You came back with the Hogma teeth, but Rexipher is nowhere to be seen."));
-				await dialog.Msg(L("His lantern is still burning, and the symbols are gone with him."));
-				await dialog.CompleteQuest(Mq6);
-				character.LookAround();
-				return;
-			}
-
-			await dialog.Msg(L("Rexipher's things are here, but Rexipher is not."));
+			return Task.CompletedTask;
 		});
 
 		// Zachariel's Epitaph, Isvalyta Historic Site
@@ -817,6 +814,31 @@ public class FRokas29QuestNpcsScript : GeneralScript
 
 			await Task.CompletedTask;
 		});
+	}
+
+	private async Task RexipherLostDialog(Dialog dialog)
+	{
+		var character = dialog.Player;
+
+		dialog.SetTitle(L("Rexipher's Campsite"));
+
+		if (character.Quests.IsActive(Mq6) && character.Quests.IsCompletable(Mq6))
+		{
+			await dialog.CompleteQuest(Mq6);
+			if (!character.Quests.HasCompleted(Mq6))
+				return;
+
+			character.ServerMessage(L("You came back with the Hogma Teeth, but Rexipher is not around!"));
+
+			// The original hands out the next main quest right away
+			if (!character.Quests.Has(Rokas30Mq1) && character.Quests.MeetsPrerequisites(Rokas30Mq1))
+				character.Quests.Start(Rokas30Mq1);
+
+			character.LookAround();
+			return;
+		}
+
+		await dialog.Msg(L("Rexipher's things are here, but Rexipher is not."));
 	}
 }
 

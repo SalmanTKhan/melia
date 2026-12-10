@@ -69,6 +69,14 @@ public class FRokas30QuestNpcsScript : GeneralScript
 				return;
 			}
 
+			// Started automatically when Rexipher's Research (5) completes
+			if (character.Quests.IsActive(Mq1))
+			{
+				await dialog.Msg(L("Are you looking for someone? Rexipher, was it? Give me a moment with the roll."));
+				character.Quests.CompleteObjective(Mq1, "askBale");
+				return;
+			}
+
 			if (!character.Quests.Has(Mq1) && character.Quests.MeetsPrerequisites(Mq1))
 			{
 				var answer = await dialog.SelectQuestOffer(Mq1, L("Are you looking for someone? Can you tell me the name of the person you are looking for?"),
