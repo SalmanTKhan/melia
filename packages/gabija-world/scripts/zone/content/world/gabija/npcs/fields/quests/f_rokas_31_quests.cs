@@ -172,7 +172,7 @@ public class FRokas31QuestNpcsScript : GeneralScript
 
 		// Historian Cyrenia Odell
 		//-------------------------------------------------------------------------
-		AddConditionalNpc(147345, L("Historian Cyrenia Odell"), "ROKAS31_ODEL2", "f_rokas_31", -127.13, -373.19, 0, c => c.Quests.HasCompleted(Rexither2), async dialog =>
+		AddConditionalNpc(147345, L("Historian Cyrenia Odell"), "ROKAS31_ODEL2", "f_rokas_31", -127.13, -373.19, 0, c => c.Quests.HasCompleted(Rexither2) || (c.Quests.IsActive(Rexither2) && c.Quests.IsCompletable(Rexither2)), async dialog =>
 		{
 			var character = dialog.Player;
 
