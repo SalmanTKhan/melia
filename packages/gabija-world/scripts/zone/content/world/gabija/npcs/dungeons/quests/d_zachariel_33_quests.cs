@@ -606,11 +606,19 @@ public class Zacha2fMq02Quest : QuestScript
 
 		AddPrerequisite(new QuestStatusPrerequisite(20164, QuestStatus.Completed));
 
-		// The client runs this phase as a protect-the-lantern minigame; the port
-		// makes it the guardian that attacks them.
-		AddObjective("killGuardian", L("Put down the guardian attacking the lanterns"), new KillObjective(1, "zachariel_guardian"));
+		// Hold the Stone Lanterns for two minutes; ZACHA2F_MQ_02_TRACK completes
+		// this, or abandons the quest if a lantern falls.
+		AddObjective("protectLanterns", L("Protect the Stone Lanterns"), new ManualObjective());
 
 		AddReward(new ItemReward("expCard5", 2));
+	}
+
+	public override void OnSuccess(Character character, Quest quest)
+	{
+		base.OnSuccess(character, quest);
+
+		// QuestEndMode SYSTEM: completes as soon as the lanterns are held
+		character.Quests.Complete(this.QuestId);
 	}
 }
 
