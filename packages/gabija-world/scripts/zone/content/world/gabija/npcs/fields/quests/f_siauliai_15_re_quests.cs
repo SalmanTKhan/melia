@@ -826,7 +826,7 @@ public class Siau15reMq03Quest : QuestScript
 
 		AddPrerequisite(new QuestStatusPrerequisite(60090, QuestStatus.Completed));
 
-		AddObjective("collectNotes", L("Collect clues from the Smoking Piles of Grass"), new CollectItemObjective("SIAU15RE_MQ_03_ITEM", 5));
+		AddObjective("collectNotes", L("Collect clues from the Smoking Piles of Grass"), new CollectItemObjective("SIAU15RE_MQ_03_ITEM", 3));
 
 		AddReward(new ItemReward("expCard1", 2));
 		AddReward(new ItemReward("Vis", 30));

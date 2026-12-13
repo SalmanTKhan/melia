@@ -50,11 +50,11 @@ public class FCastle651QuestNpcsScript : GeneralScript
 	private const string PaperVar = "Gabija.Quests.Castle651Sq02.Paper";
 	private const string PaperMissVar = "Gabija.Quests.Castle651Sq02.Misses";
 
-	private const int SpellsNeeded = 3;
+	private const int SpellsNeeded = 2;
 	private const int SpellRange = 250;
 	private const int OrbCount = 3;
 	private const int OrbChargePerKill = 25;
-	private const int PagDataPerKill = 10;
+	private const int PagDataNeeded = 25;
 	private const int PaperMissLimit = 2;
 
 	private static readonly TimeSpan PaperRespawn = TimeSpan.FromSeconds(30);
@@ -797,7 +797,7 @@ public class FCastle651QuestNpcsScript : GeneralScript
 
 		if (mob.Data.ClassName == "PagAmpullar" && character.Quests.IsActive(Sq01) && !character.Quests.IsCompletable(Sq01))
 		{
-			var data = Math.Min(100, character.Variables.Perm.GetInt(PagDataVar, 0) + PagDataPerKill);
+			var data = Math.Min(PagDataNeeded, character.Variables.Perm.GetInt(PagDataVar, 0) + 1);
 			character.Variables.Perm.SetInt(PagDataVar, data);
 		}
 	}
@@ -880,7 +880,7 @@ public class FCastle651Mq02Quest : QuestScript
 
 		AddPrerequisite(new QuestStatusPrerequisite(70400, QuestStatus.Completed));
 
-		AddObjective("findSpells", L("Search for objects casting the protection spell"), new VariableCheckObjective(FCastle651QuestNpcsScript.SpellsFoundVar, 3, isPermanent: true));
+		AddObjective("findSpells", L("Search for objects casting the protection spell"), new VariableCheckObjective(FCastle651QuestNpcsScript.SpellsFoundVar, 2, isPermanent: true));
 
 		AddReward(new ItemReward("expCard5", 2));
 		AddReward(new ItemReward("Vis", 950));
@@ -1028,7 +1028,7 @@ public class FCastle651Sq01Quest : QuestScript
 
 		AddPrerequisite(new LevelPrerequisite(66));
 
-		AddObjective("collectData", L("Collect data by fighting Pag Amplers"), new VariableCheckObjective(FCastle651QuestNpcsScript.PagDataVar, 100, isPermanent: true));
+		AddObjective("collectData", L("Collect data by fighting Pag Amplers"), new VariableCheckObjective(FCastle651QuestNpcsScript.PagDataVar, 25, isPermanent: true));
 
 		AddReward(new ItemReward("expCard5", 3));
 		AddReward(new ItemReward("Vis", 950));

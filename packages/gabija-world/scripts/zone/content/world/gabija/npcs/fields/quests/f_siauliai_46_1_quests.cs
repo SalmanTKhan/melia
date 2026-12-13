@@ -34,7 +34,7 @@ public class FSiauliai461QuestNpcsScript : GeneralScript
 	private readonly static QuestId Sq04 = new QuestId(16730);
 	private readonly static QuestId Sq05 = new QuestId(16740);
 
-	private const int FragmentsNeeded = 10;
+	private const int FragmentsNeeded = 8;
 	private const int GrassNeeded = 5;
 
 	// The merchant's parcels, scattered along the road he ran down.
@@ -631,7 +631,7 @@ public class Siauliai461Mq01Quest : QuestScript
 
 		AddPrerequisite(new QuestStatusPrerequisite(16440, QuestStatus.Completed));
 
-		AddObjective("collectFragments", L("Retrieve the Fragmented Symbol of Austeja"), new CollectItemObjective("SIAULIAI_46_1_MQ_01_ITEM", 10));
+		AddObjective("collectFragments", L("Retrieve the Fragmented Symbol of Austeja"), new CollectItemObjective("SIAULIAI_46_1_MQ_01_ITEM", 8));
 
 		AddPityDrop("SIAULIAI_46_1_MQ_01_ITEM", 0.5f, 4, 1, "infro_Blud", "Shardstatue", "Siaulav");
 

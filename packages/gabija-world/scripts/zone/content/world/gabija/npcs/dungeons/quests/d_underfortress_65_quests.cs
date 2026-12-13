@@ -30,7 +30,7 @@ public class DUnderfortress65QuestNpcsScript : GeneralScript
 	private readonly static QuestId Mq050 = new QuestId(50052);
 	private readonly static QuestId Under66Mq070 = new QuestId(50061);
 
-	private const int HerbsNeeded = 8;
+	private const int HerbsNeeded = 4;
 	private const int BombsNeeded = 3;
 
 	// The Thunderous Herb of the base camp's lower floor.
@@ -517,10 +517,10 @@ public class Underfortress65Mq020Quest : QuestScript
 
 		AddPrerequisite(new QuestStatusPrerequisite(50048, QuestStatus.Completed));
 
-		AddObjective("collectHerbs", L("Collect the Thunderous Herb"), new CollectItemObjective("UNDERFORTRESS65_MQ02_MATERIAL", 8));
+		AddObjective("collectHerbs", L("Collect the Thunderous Herb"), new CollectItemObjective("UNDERFORTRESS65_MQ02_MATERIAL", 4));
 
 		AddReward(new ItemReward("expCard10", 2));
-		AddReward(new TakeItemReward("UNDERFORTRESS65_MQ02_MATERIAL", 8));
+		AddReward(new TakeItemReward("UNDERFORTRESS65_MQ02_MATERIAL"));
 	}
 }
 
@@ -545,10 +545,10 @@ public class Underfortress65Mq030Quest : QuestScript
 
 		AddPrerequisite(new QuestStatusPrerequisite(50049, QuestStatus.Completed));
 
-		AddObjective("stealBombs", L("Steal the bombs from the guards"), new CollectItemObjective("UNDERFORTRESS65_MQ03_DRUG", 3));
+		AddObjective("stealBombs", L("Steal the bombs from the guards"), new CollectItemObjective("UNDERFORTRESS65_MQ03_DRUG", 1));
 
 		AddReward(new ItemReward("expCard10", 3));
-		AddReward(new TakeItemReward("UNDERFORTRESS65_MQ03_DRUG", 3));
+		AddReward(new TakeItemReward("UNDERFORTRESS65_MQ03_DRUG"));
 	}
 }
 

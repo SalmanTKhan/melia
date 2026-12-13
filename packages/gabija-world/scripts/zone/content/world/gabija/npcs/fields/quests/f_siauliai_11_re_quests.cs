@@ -47,7 +47,7 @@ public class FSiauliai11ReQuestNpcsScript : GeneralScript
 	private const string CircleVar = "Gabija.Quests.Siau11reSq02.Circle";
 	private const string PackageVar = "Gabija.Quests.Siau11reSq08.Package";
 
-	private const int TracesNeeded = 5;
+	private const int TracesNeeded = 3;
 	private const int CirclesNeeded = 7;
 
 	private static readonly double[,] Traces =
@@ -947,7 +947,7 @@ public class Siau11reMq03Quest : QuestScript
 
 		AddPrerequisite(new QuestStatusPrerequisite(60100, QuestStatus.Completed));
 
-		AddObjective("findTraces", L("Search for traces of the priests with Jolly"), new VariableCheckObjective(FSiauliai11ReQuestNpcsScript.TraceCountVar, 5, isPermanent: true));
+		AddObjective("findTraces", L("Search for traces of the priests with Jolly"), new VariableCheckObjective(FSiauliai11ReQuestNpcsScript.TraceCountVar, 3, isPermanent: true));
 
 		AddReward(new ItemReward("expCard2", 1));
 		AddReward(new ItemReward("Vis", 35));

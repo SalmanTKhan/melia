@@ -1002,8 +1002,8 @@ public class Chaple576Mq04Quest : QuestScript
 
 		AddPrerequisite(new LevelPrerequisite(34));
 
-		AddObjective("killPawndel", L("Defeat Pawndel"), new KillObjective(15, "Pawndel"));
-		AddObjective("killPawnd", L("Defeat Pawnd"), new KillObjective(15, "pawnd"));
+		AddObjective("killPawndel", L("Defeat Pawndel"), new KillObjective(20, "Pawndel"));
+		AddObjective("killPawnd", L("Defeat Pawnd"), new KillObjective(10, "pawnd"));
 
 		AddReward(new ItemReward("expCard3", 1));
 	}

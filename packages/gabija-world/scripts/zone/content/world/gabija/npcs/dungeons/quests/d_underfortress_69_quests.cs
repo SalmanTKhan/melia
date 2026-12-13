@@ -39,7 +39,7 @@ public class DUnderfortress69QuestNpcsScript : GeneralScript
 	private const string AmandaVisitedVar = "Gabija.Underfortress69.Hq1.Visited";
 	public const string RestedVar = "Gabija.Underfortress69.Hq1.Rested";
 
-	private const int PartsNeeded = 5;
+	private const int PartsNeeded = 2;
 	private const int BloodNeeded = 4;
 
 	// The battlefield traps the device's parts come out of.
@@ -893,7 +893,7 @@ public class Underfortress69Mq020Quest : QuestScript
 
 		AddPrerequisite(new QuestStatusPrerequisite(50079, QuestStatus.Completed));
 
-		AddObjective("collectParts", L("Look for the parts that are needed to repair the device"), new CollectItemObjective("UNDER69_MQ2_ITEM01", 5));
+		AddObjective("collectParts", L("Look for the parts that are needed to repair the device"), new CollectItemObjective("UNDER69_MQ2_ITEM01", 2));
 
 		AddReward(new ItemReward("expCard11", 2));
 	}
@@ -920,7 +920,7 @@ public class Underfortress69Mq030Quest : QuestScript
 
 		AddPrerequisite(new QuestStatusPrerequisite(50080, QuestStatus.Completed));
 
-		AddObjective("collectBlood", L("Collect Demon Blood"), new CollectItemObjective("UNDER69_MQ3_ITEM01", 13));
+		AddObjective("collectBlood", L("Collect Demon Blood"), new CollectItemObjective("UNDER69_MQ3_ITEM01", 4));
 		AddObjective("carveTheStone", L("Inscribe the letters with the demon blood"), new ManualObjective());
 
 		AddPityDrop("UNDER69_MQ3_ITEM01", 0.9f, 3, 1, "flask_blue");

@@ -43,6 +43,10 @@ public class F3Cmlake84QuestNpcsScript : GeneralScript
 	private const int FlowersNeeded = 5;
 	private const int OilPerLab = 1;
 	private const int LabCount = 10;
+	private const int LabsPerSite = 5;
+
+	public const string SanctuaryLabsVar = "Gabija.Quests.Lake84Sq03.SanctuaryLabs";
+	public const string NesugaLabsVar = "Gabija.Quests.Lake84Sq03.NesugaLabs";
 
 	private static readonly TimeSpan PlantRespawn = TimeSpan.FromSeconds(30);
 
@@ -519,6 +523,7 @@ public class F3Cmlake84QuestNpcsScript : GeneralScript
 				for (var i = 1; i <= LabCount; ++i)
 					character.Variables.Perm.Set(LabVar + i, false);
 
+				CountBurnedLabs(character);
 				character.Quests.Start(Sq03);
 
 				var oil = OilPerLab * LabCount - character.Inventory.CountItem(ItemId.F_3CMLAKE_84_SQ_ITEM2);
@@ -589,6 +594,7 @@ public class F3Cmlake84QuestNpcsScript : GeneralScript
 
 		if (character.Variables.Perm.GetBool(LabVar + number, false))
 		{
+			CountBurnedLabs(character);
 			character.ServerMessage(L("This laboratory has already been burned down."));
 			return;
 		}
@@ -606,9 +612,34 @@ public class F3Cmlake84QuestNpcsScript : GeneralScript
 
 		character.Inventory.Remove(ItemId.F_3CMLAKE_84_SQ_ITEM2, OilPerLab, InventoryItemRemoveMsg.Given);
 		character.Variables.Perm.Set(LabVar + number, true);
-		character.Quests.AddObjectiveProgress(Sq03, "burnLabs");
+		CountBurnedLabs(character);
 
 		dialog.Npc.PlayEffect("F_burstup005_fire", 1.5f);
+	}
+
+	/// <summary>
+	/// Updates how many laboratories the character burned down at each of
+	/// the two sites. Labs 1 to 5 are in the Nesuga Small Corridor, the
+	/// rest in the Wandering Sanctuary.
+	/// </summary>
+	private static void CountBurnedLabs(Character character)
+	{
+		var nesuga = 0;
+		var sanctuary = 0;
+
+		for (var i = 1; i <= LabCount; ++i)
+		{
+			if (!character.Variables.Perm.GetBool(LabVar + i, false))
+				continue;
+
+			if (i <= LabsPerSite)
+				nesuga++;
+			else
+				sanctuary++;
+		}
+
+		character.Variables.Perm.SetInt(NesugaLabsVar, nesuga);
+		character.Variables.Perm.SetInt(SanctuaryLabsVar, sanctuary);
 	}
 
 	/// <summary>
@@ -912,8 +943,10 @@ public class F3Cmlake84Sq03Quest : QuestScript
 
 		AddPrerequisite(new QuestStatusPrerequisite(90017, QuestStatus.Completed));
 
-		AddObjective("burnLabs", L("Set fire to the laboratory"), new ManualObjective(10));
+		AddObjective("burnSanctuaryLab", L("Burn the laboratory at Wandering Sanctuary"), new VariableCheckObjective(F3Cmlake84QuestNpcsScript.SanctuaryLabsVar, 4, isPermanent: true));
+		AddObjective("burnNesugaLab", L("Burn the laboratory at Nesuga Small Corridor"), new VariableCheckObjective(F3Cmlake84QuestNpcsScript.NesugaLabsVar, 4, isPermanent: true));
 
+		AddReward(new TakeItemReward("F_3CMLAKE_84_SQ_ITEM2"));
 		AddReward(new ItemReward("expCard5", 3));
 		AddReward(new ItemReward("Vis", 600));
 	}

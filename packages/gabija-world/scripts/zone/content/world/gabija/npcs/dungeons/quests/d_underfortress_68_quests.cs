@@ -33,7 +33,7 @@ public class DUnderfortress68QuestNpcsScript : GeneralScript
 	private readonly static QuestId Mq060 = new QuestId(50088);
 	private readonly static QuestId Mq070 = new QuestId(50089);
 
-	private const int EggsNeeded = 5;
+	private const int EggsNeeded = 4;
 	private const int SpiritsToBring = 4;
 
 	// The Green Infroholder Eggs of the quarter's lower halls.
@@ -589,10 +589,10 @@ public class Underfortress68Mq010Quest : QuestScript
 
 		AddPrerequisite(new QuestStatusPrerequisite(50068, QuestStatus.Completed));
 
-		AddObjective("collectEggs", L("Collect Green Infroholder Eggs"), new CollectItemObjective("UNDER68_MQ1_ITEM01", 5));
+		AddObjective("collectEggs", L("Collect Green Infroholder Eggs"), new CollectItemObjective("UNDER68_MQ1_ITEM01", 4));
 
 		AddReward(new ItemReward("expCard11", 2));
-		AddReward(new TakeItemReward("UNDER68_MQ1_ITEM01", 5));
+		AddReward(new TakeItemReward("UNDER68_MQ1_ITEM01"));
 	}
 }
 
@@ -617,7 +617,7 @@ public class Underfortress68Mq020Quest : QuestScript
 
 		AddPrerequisite(new QuestStatusPrerequisite(50072, QuestStatus.Completed));
 
-		AddObjective("collectBones", L("Collect Demon Bones"), new CollectItemObjective("UNDER68_MQ2_ITEM01", 10));
+		AddObjective("collectBones", L("Collect Demon Bones"), new CollectItemObjective("UNDER68_MQ2_ITEM01", 7));
 
 		AddPityDrop("UNDER68_MQ2_ITEM01", 0.8f, 3, 1, "Deadbornscab_red");
 

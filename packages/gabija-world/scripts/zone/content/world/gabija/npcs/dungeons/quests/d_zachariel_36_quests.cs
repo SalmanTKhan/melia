@@ -33,7 +33,13 @@ public class DZachariel36QuestNpcsScript : GeneralScript
 	private readonly static QuestId Eq05 = new QuestId(8423);
 	private readonly static QuestId ToFedimian = new QuestId(50007);
 
-	private const int MagicSourcesNeeded = 8;
+	// The client hands out 8 sources, but only counts 4 pours.
+	private const int MagicSourcesGiven = 8;
+
+	// The original breaks a filled jar and respawns it after a minute. Here
+	// the wait is kept per character, so players don't use up each other's jars.
+	private const string JarFilledVar = "Gabija.Zachariel36.JarFilled.";
+	private readonly static TimeSpan JarRefillDelay = TimeSpan.FromSeconds(60);
 
 	private readonly static double[,] ChargedCubeSpots =
 	{
@@ -110,7 +116,7 @@ public class DZachariel36QuestNpcsScript : GeneralScript
 				if (answer == "accept")
 				{
 					character.Quests.Start(Mq02);
-					character.Inventory.Add(ItemId.ZACHA5F_MQ_01_ITEM, MagicSourcesNeeded, InventoryAddType.PickUp);
+					character.Inventory.Add(ItemId.ZACHA5F_MQ_01_ITEM, MagicSourcesGiven, InventoryAddType.PickUp);
 					await dialog.Msg(L("The evil presence will never get the revelation."));
 				}
 				return;
@@ -142,12 +148,25 @@ public class DZachariel36QuestNpcsScript : GeneralScript
 
 			if (character.Quests.IsActive(Mq02))
 			{
-				await dialog.Msg(L("Pour what you carry into the charged cubes of the lower hall."));
+				// Refill, or running out would leave the quest unfinishable
+				if (character.Inventory.CountItem(ItemId.ZACHA5F_MQ_01_ITEM) < 1)
+				{
+					character.Inventory.Add(ItemId.ZACHA5F_MQ_01_ITEM, MagicSourcesGiven, InventoryAddType.PickUp);
+					await dialog.Msg(L("You have no magic sources left. Take these."));
+				}
+
+				await dialog.Msg(L("Pour what you carry into the jars of the lower hall."));
 				return;
 			}
 
 			if (character.Quests.IsActive(Mq03))
 			{
+				if (character.Inventory.CountItem(ItemId.ZACHA5F_MQ03_POT) < 1)
+				{
+					character.Inventory.Add(ItemId.ZACHA5F_MQ03_POT, 1, InventoryAddType.PickUp);
+					await dialog.Msg(L("You have no soul pot with you. Take this one."));
+				}
+
 				await dialog.Msg(L("Set the soul pot at the place prepared for it, further in."));
 				return;
 			}
@@ -160,19 +179,20 @@ public class DZachariel36QuestNpcsScript : GeneralScript
 		for (var i = 0; i < ChargedCubeSpots.GetLength(0); i++)
 		{
 			var uniqueName = "ZACHA5F_MQ_02_CUBE" + (i + 1);
-			AddNpc(47261, L("Charged Royal Mausoleum Cube"), uniqueName, "d_zachariel_36", ChargedCubeSpots[i, 0], ChargedCubeSpots[i, 1], 90, this.PourMagicSource);
+			AddNpc(47261, L("Charged Royal Mausoleum Cube"), uniqueName, "d_zachariel_36", ChargedCubeSpots[i, 0], ChargedCubeSpots[i, 1], 90, async dialog =>
+			{
+				dialog.SetTitle(L("Charged Royal Mausoleum Cube"));
+				await dialog.Msg(L("A cube of the Royal Mausoleum, holding a charge it has nowhere to send."));
+			});
 		}
 
 		// Jars of the lower hall
 		//-------------------------------------------------------------------------
+		// These, not the cubes, are what 8389 has the magic sources poured into.
 		for (var i = 0; i < JarSpots.GetLength(0); i++)
 		{
 			var uniqueName = "ZACHA36_POT1_NPC" + (i + 1);
-			AddNpc(JarModels[i], L("Jar"), uniqueName, "d_zachariel_36", JarSpots[i, 0], JarSpots[i, 1], 90, async dialog =>
-			{
-				dialog.SetTitle(L("Jar"));
-				await dialog.Msg(L("A jar of the Royal Mausoleum, standing where it was set a thousand years ago."));
-			});
+			AddNpc(JarModels[i], L("Jar"), uniqueName, "d_zachariel_36", JarSpots[i, 0], JarSpots[i, 1], 90, this.PourMagicSource);
 		}
 
 		// The place prepared for the Soul Pot
@@ -196,7 +216,7 @@ public class DZachariel36QuestNpcsScript : GeneralScript
 				if (placed != TimeActionResult.Completed)
 					return;
 
-				character.ServerMessage(L("The jar settles into the setting, and the will of the mausoleum begins to fill it."));
+				character.ServerMessage(L("The Soul Pot is set. Lure the Medakia close to it and it will take them in!"));
 				character.Quests.ClearQuestTrack(Mq03);
 				character.Quests.StartQuestTrack(Mq03);
 				return;
@@ -492,24 +512,32 @@ public class DZachariel36QuestNpcsScript : GeneralScript
 	}
 
 	/// <summary>
-	/// Pours one of the mausoleum's magic sources into a charged cube.
+	/// Pours one of the mausoleum's magic sources into a jar.
 	/// </summary>
 	/// <param name="dialog"></param>
 	private async Task PourMagicSource(Dialog dialog)
 	{
 		var character = dialog.Player;
 
-		dialog.SetTitle(L("Charged Royal Mausoleum Cube"));
+		dialog.SetTitle(L("Jar"));
 
 		if (!character.Quests.IsActive(Mq02) || character.Quests.IsCompletable(Mq02))
 		{
-			await dialog.Msg(L("A cube of the Royal Mausoleum, holding a charge it has nowhere to send."));
+			await dialog.Msg(L("A jar of the Royal Mausoleum, standing where it was set a thousand years ago."));
 			return;
 		}
 
 		if (character.Inventory.CountItem(ItemId.ZACHA5F_MQ_01_ITEM) < 1)
 		{
-			await dialog.Msg(L("You are carrying no magic source to pour into it."));
+			await dialog.Msg(L("You are carrying no magic source to pour into it. The Secret Guardian can give you more."));
+			return;
+		}
+
+		var filledVar = JarFilledVar + dialog.Npc.UniqueName;
+
+		if (character.Variables.Temp.Get(filledVar) is DateTime filledAt && DateTime.Now - filledAt < JarRefillDelay)
+		{
+			await dialog.Msg(L("This jar is still full. Try another one, or come back in a minute."));
 			return;
 		}
 
@@ -518,16 +546,19 @@ public class DZachariel36QuestNpcsScript : GeneralScript
 		if (poured != TimeActionResult.Completed)
 			return;
 
+		character.Variables.Temp.Set(filledVar, DateTime.Now);
+		dialog.Npc.PlayEffect("F_spread_in012_blue", 1f);
+
 		character.Inventory.RemoveItem(ItemId.ZACHA5F_MQ_01_ITEM, 1);
 		character.Quests.AddObjectiveProgress(Mq02, "pourSources");
 
 		if (character.Quests.IsCompletable(Mq02))
 		{
-			await dialog.Msg(L("The last source runs into the cube, and the false revelation is whole."));
+			await dialog.Msg(L("The last source runs into the jar, and the false revelation is whole."));
 			return;
 		}
 
-		await dialog.Msg(L("The source runs into the cube and the false revelation takes a little more shape."));
+		await dialog.Msg(L("The source runs into the jar and the false revelation takes a little more shape."));
 	}
 }
 
@@ -574,21 +605,22 @@ public class Zacha5fMq02Quest : QuestScript
 		SetClientId(8389);
 		SetUnlock(QuestUnlockType.AllAtOnce);
 		SetName(L("The Guardian's Jar (2)"));
-		SetDescription(L("Poured into the charged cubes, the sources make a false revelation for the demon to take."));
+		SetDescription(L("Poured into the jars, the sources make a false revelation for the demon to take."));
 		SetType(QuestType.Main);
 		SetLocation("d_zachariel_36");
 		SetAutoTracked(true);
 		SetCancelable(true);
 
 		SetPhase(QuestStatus.Possible, "ZACHARIEL_GUARDIAN", "d_zachariel_36", L("Talk to the Secret Guardian"), L("Talk to the Secret Guardian."));
-		SetPhase(QuestStatus.InProgress, "ZACHA5F_MQ_02_CUBE1", "d_zachariel_36", L("Pour the magic sources into the jars"), L("Pour the source of the Royal Mausoleum's power into the jars. It will create a false revelation as a decoy."));
+		SetPhase(QuestStatus.InProgress, "ZACHA36_POT1_NPC6", "d_zachariel_36", L("Pour the magic sources into the jars"), L("Pour the source of the Royal Mausoleum's power into the jars. It will create a false revelation as a decoy."));
 		SetPhase(QuestStatus.Success, "ZACHARIEL_GUARDIAN", "d_zachariel_36", L("Talk to the Secret Guardian"), L("All the sources are poured. Talk to the Secret Guardian."));
 
 		AddPrerequisite(new QuestStatusPrerequisite(8388, QuestStatus.Completed));
 
-		AddObjective("pourSources", L("Pour the magic sources into the jars"), new ManualObjective(8));
+		AddObjective("pourSources", L("Pour the magic sources into the jars"), new ManualObjective(4));
 
 		AddReward(new ItemReward("expCard6", 1));
+		AddReward(new TakeItemReward("ZACHA5F_MQ_01_ITEM"));
 	}
 }
 
@@ -608,18 +640,28 @@ public class Zacha5fMq03Quest : QuestScript
 		SetCancelable(true);
 
 		SetPhase(QuestStatus.Possible, "ZACHARIEL_GUARDIAN", "d_zachariel_36", L("Talk to the Secret Guardian"), L("The evil presence has obtained a false revelation. Talk to the Secret Guardian."));
-		SetPhase(QuestStatus.InProgress, "ZACHA5F_MQ_03", "d_zachariel_36", L("Place the Soul Pot"), L("Set the soul pot where the will of the Royal Mausoleum can fill it."));
+		SetPhase(QuestStatus.InProgress, "ZACHA5F_MQ_03", "d_zachariel_36", L("Place the Soul Pot"), L("Set the soul pot in place, then lure Medakia to it until it is full."));
 		SetPhase(QuestStatus.Success, "ZACHARIEL_GUARDIAN", "d_zachariel_36", L("Talk to the Secret Guardian"), L("The soul pot is set. Talk to the Secret Guardian."));
 
 		SetTrack(QuestStatus.InProgress, QuestStatus.Success, "ZACHA5F_MQ_03_TRACK", 4000, autoStart: false, partyPlay: true);
 
 		AddPrerequisite(new QuestStatusPrerequisite(8389, QuestStatus.Completed));
 
-		AddObjective("placePot", L("Place the Soul Pot"), new KillObjective(10, "schlesien_claw", "schlesien_darkmage") { LayerOnly = true });
+		// The pot takes in the Medakia lured to it; see ZACHA5F_MQ_03_TRACK.
+		AddObjective("placePot", L("Recharge the Soul Pot by luring Medakia"), new ManualObjective(3));
 
 		AddReward(new ItemReward("expCard6", 2));
 		AddReward(new ItemReward("ZACHA5F_MQ03_POT", 1));
 		AddReward(new TakeItemReward("ZACHA5F_MQ03_POT", 1));
+	}
+
+	public override void OnSuccess(Character character, Quest quest)
+	{
+		base.OnSuccess(character, quest);
+
+		// QuestEndMode SYSTEM: done as soon as the pot is full
+		character.Quests.Complete(this.QuestId);
+		character.ServerMessage(L("The Soul Pot is full. Take it to the Last Guardian!"));
 	}
 }
 

@@ -99,7 +99,7 @@ public class FHuevillage581QuestNpcsScript : GeneralScript
 
 			if (character.Quests.IsActive(Mq01))
 			{
-				await dialog.Msg(L("The Tanus of Zvelgian Vacant Lot carry the Purifying Stones. Bring twelve of them to the pond."));
+				await dialog.Msg(L("The Tanus of Zvelgian Vacant Lot carry the Purifying Stones. Bring seven of them to the pond."));
 				return;
 			}
 
@@ -128,7 +128,7 @@ public class FHuevillage581QuestNpcsScript : GeneralScript
 
 			if (character.Quests.IsActive(Mq01) && character.Quests.IsCompletable(Mq01))
 			{
-				await dialog.Msg(L("Twelve stones, and the water takes every one of them without a sound."));
+				await dialog.Msg(L("Seven stones, and the water takes every one of them without a sound."));
 				await dialog.CompleteQuest(Mq01);
 				return;
 			}
@@ -411,7 +411,7 @@ public class Huevillage581Mq01Quest : QuestScript
 
 		AddPityDrop("HUEVILLAGE_58_1_MQ01_ITEM1", 1.0f, 0, 1, "Tanu");
 
-		AddObjective("collectStones", L("Collect Tanu's Purifying Stone"), new CollectItemObjective("HUEVILLAGE_58_1_MQ01_ITEM1", 12));
+		AddObjective("collectStones", L("Collect Tanu's Purifying Stone"), new CollectItemObjective("HUEVILLAGE_58_1_MQ01_ITEM1", 7));
 
 		AddReward(new ItemReward("expCard3", 2));
 	}

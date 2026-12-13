@@ -222,7 +222,7 @@ public class DFiretower43QuestNpcsScript : GeneralScript
 
 			if (character.Quests.IsActive(Mq07))
 			{
-				await dialog.Msg(L("Ten cores. The Red Infrorocktors on this floor carry them."));
+				await dialog.Msg(L("Six cores. The Red Infrorocktors on this floor carry them."));
 				return;
 			}
 
@@ -661,7 +661,7 @@ public class Ftower43Mq07Quest : QuestScript
 
 		AddPityDrop("FTOWER43_MQ_07_ITEM", 1.0f, 0, 1, "InfroRocktor_red");
 
-		AddObjective("collectCores", L("Collect the cores of Red Infrorocktors"), new CollectItemObjective("FTOWER43_MQ_07_ITEM", 10));
+		AddObjective("collectCores", L("Collect the cores of Red Infrorocktors"), new CollectItemObjective("FTOWER43_MQ_07_ITEM", 6));
 
 		AddReward(new ItemReward("expCard7", 1));
 		AddReward(new TakeItemReward("FTOWER43_MQ_07_ITEM"));

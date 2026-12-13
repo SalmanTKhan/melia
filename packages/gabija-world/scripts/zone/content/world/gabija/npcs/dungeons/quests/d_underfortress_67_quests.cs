@@ -32,7 +32,7 @@ public class DUnderfortress67QuestNpcsScript : GeneralScript
 	private readonly static QuestId Sq020 = new QuestId(50070);
 	private readonly static QuestId Sq030 = new QuestId(50071);
 
-	private const int MushroomsNeeded = 5;
+	private const int MushroomsNeeded = 3;
 
 	// The Tempas Mushrooms the certification ticket is made from.
 	private readonly static double[,] Mushrooms =
@@ -674,7 +674,7 @@ public class Underfortress67Mq040Quest : QuestScript
 		AddPrerequisite(new QuestStatusPrerequisite(50065, QuestStatus.Completed));
 
 		AddObjective("tellAmanda", L("Tell Amanda about the Old Manager"), new ManualObjective());
-		AddObjective("collectMushrooms", L("Collect Mushrooms"), new CollectItemObjective("UNDER67_MQ4_ITEM01", 5));
+		AddObjective("collectMushrooms", L("Collect Mushrooms"), new CollectItemObjective("UNDER67_MQ4_ITEM01", 3));
 
 		AddReward(new ItemReward("expCard10", 2));
 		AddReward(new TakeItemReward("UNDER67_MQ4_ITEM01"));
@@ -702,7 +702,7 @@ public class Underfortress67Mq050Quest : QuestScript
 
 		AddPrerequisite(new QuestStatusPrerequisite(50066, QuestStatus.Completed));
 
-		AddObjective("collectCrystals", L("Collect Earth Crystals from the monsters"), new CollectItemObjective("UNDER67_MQ5_ITEM01", 10));
+		AddObjective("collectCrystals", L("Collect Earth Crystals from the monsters"), new CollectItemObjective("UNDER67_MQ5_ITEM01", 3));
 
 		AddPityDrop("UNDER67_MQ5_ITEM01", 0.7f, 3, 1, "dandel_white");
 

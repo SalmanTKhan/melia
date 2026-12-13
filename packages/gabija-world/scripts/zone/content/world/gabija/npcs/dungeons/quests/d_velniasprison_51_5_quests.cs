@@ -548,7 +548,7 @@ public class Vprison515Mq02Quest : QuestScript
 
 		AddPrerequisite(new QuestStatusPrerequisite(60023, QuestStatus.Completed));
 
-		AddObjective("collectTraces", L("Collect the traces of the metastasis"), new CollectItemObjective("VPRISON515_MQ_RUNE_EMPTY_ITEM", 8));
+		AddObjective("collectTraces", L("Collect the traces of the metastasis"), new CollectItemObjective("VPRISON515_MQ_RUNE_EMPTY_ITEM", 4));
 
 		AddPityDrop("VPRISON515_MQ_RUNE_EMPTY_ITEM", 0.75f, 3, 1, "Hohen_gulak", "Mushroom_boy_green", "Hohen_mage");
 
@@ -579,7 +579,7 @@ public class Vprison515Mq03Quest : QuestScript
 
 		AddPrerequisite(new QuestStatusPrerequisite(60024, QuestStatus.Completed));
 
-		AddObjective("suppressLankine", L("Use Evening Star Rune on the demons."), new VariableCheckObjective(DVelniasprison515QuestNpcsScript.LankineCountVar, 7, isPermanent: false));
+		AddObjective("suppressLankine", L("Use Evening Star Rune on the demons."), new VariableCheckObjective(DVelniasprison515QuestNpcsScript.LankineCountVar, 4, isPermanent: false));
 
 		AddReward(new ItemReward("expCard9", 2));
 	}
@@ -606,7 +606,7 @@ public class Vprison515Mq04Quest : QuestScript
 
 		AddPrerequisite(new QuestStatusPrerequisite(60025, QuestStatus.Completed));
 
-		AddObjective("suppressIshisula", L("Suppress demons using the Evening Star Rune"), new VariableCheckObjective(DVelniasprison515QuestNpcsScript.IshisulaCountVar, 10, isPermanent: false));
+		AddObjective("suppressIshisula", L("Suppress demons using the Evening Star Rune"), new VariableCheckObjective(DVelniasprison515QuestNpcsScript.IshisulaCountVar, 5, isPermanent: false));
 
 		AddReward(new ItemReward("expCard9", 2));
 	}
@@ -633,7 +633,7 @@ public class Vprison515Mq05Quest : QuestScript
 
 		AddPrerequisite(new QuestStatusPrerequisite(60026, QuestStatus.Completed));
 
-		AddObjective("collectTokens", L("Collect the symbols of the condemned criminal"), new CollectItemObjective("VPRISON515_MQ_05_ITEM", 10));
+		AddObjective("collectTokens", L("Collect the symbols of the condemned criminal"), new CollectItemObjective("VPRISON515_MQ_05_ITEM", 5));
 
 
 		AddReward(new ItemReward("expCard9", 2));

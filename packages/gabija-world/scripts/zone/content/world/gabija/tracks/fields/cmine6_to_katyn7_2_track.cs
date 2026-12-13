@@ -54,6 +54,12 @@ public class Cmine6ToKatyn72Track : TrackScript
 				StartDialog(track,
 					L("So you are curious about this stone slate. If you wish, I shall show you the will of its creator."));
 				break;
+			case 28:
+			case 40:
+				// The client's idle animation for Laima is made for another
+				// model and warps hers, so she's put on one that fits.
+				track.Actors[1].PlayAnimation("event_loop", true);
+				break;
 			case 36:
 				track.Dialog.SetTitle(L("Goddess Laima"));
 				track.Dialog.SetPortrait("Dlg_port_Raima");

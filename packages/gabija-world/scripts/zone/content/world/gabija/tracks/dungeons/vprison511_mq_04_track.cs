@@ -20,7 +20,7 @@ using static Melia.Zone.Scripting.Shortcuts;
 [TrackScript("VPRISON511_MQ_04_TRACK")]
 public class Vprison511Mq04Track : TrackScript
 {
-	private const int DrainSeconds = 150;
+	private const int DrainSeconds = 100;
 
 	protected override void Load()
 	{

@@ -53,7 +53,7 @@ public class FKatyn12QuestNpcsScript : GeneralScript
 	private const string SpiritVar = "Gabija.Quests.Katyn12Rp1.Spirit";
 
 	private const int PurifyNeeded = 5;
-	private const int EvilNeeded = 7;
+	private const int EvilNeeded = 4;
 	private const int TreeTries = 3;
 	private const float NamottRange = 100;
 
@@ -1056,7 +1056,7 @@ public class Katyn12Mq05Quest : QuestScript
 
 		AddPrerequisite(new QuestStatusPrerequisite(30063, QuestStatus.Completed));
 
-		AddObjective("removeEvil", L("Clear out the evil energy contaminating the forest"), new VariableCheckObjective(FKatyn12QuestNpcsScript.EvilCountVar, 7, isPermanent: true));
+		AddObjective("removeEvil", L("Clear out the evil energy contaminating the forest"), new VariableCheckObjective(FKatyn12QuestNpcsScript.EvilCountVar, 4, isPermanent: true));
 
 		AddReward(new ItemReward("expCard3", 2));
 		AddReward(new ItemReward("Vis", 330));

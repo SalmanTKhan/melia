@@ -48,9 +48,9 @@ public class DPrison622QuestNpcsScript : GeneralScript
 	private const string TrapVar = "Gabija.Quests.Prison622Sq04.Trap";
 	private const string FaultyTrapVar = "Gabija.Quests.Prison622Rp1.Trap";
 
-	private const int IdolEnergyNeeded = 8;
-	private const int CrystalPowerNeeded = 15;
-	private const int CrystalPowerPerCrystal = 3;
+	private const int IdolEnergyNeeded = 4;
+	private const int CrystalPowerNeeded = 5;
+	private const int CrystalPowerPerCrystal = 1;
 	private const int TrapKillsNeeded = 3;
 
 	private static readonly Position IdolPosition = new Position(-1182.26f, 546.48f, -49.25f);
@@ -739,7 +739,7 @@ public class Prison622Mq02Quest : QuestScript
 
 		AddPrerequisite(new QuestStatusPrerequisite(60130, QuestStatus.Completed));
 
-		AddObjective("feedIdol", L("Have the Cursed Idol absorb the demons' magic to its limit"), new VariableCheckObjective(DPrison622QuestNpcsScript.IdolEnergyVar, 8, isPermanent: true));
+		AddObjective("feedIdol", L("Have the Cursed Idol absorb the demons' magic to its limit"), new VariableCheckObjective(DPrison622QuestNpcsScript.IdolEnergyVar, 4, isPermanent: true));
 
 		AddReward(new ItemReward("expCard2", 1));
 		AddReward(new TakeItemReward("PRISON622_MQ_06_ITEM", -1));
@@ -796,7 +796,7 @@ public class Prison622Mq04Quest : QuestScript
 
 		AddPrerequisite(new QuestStatusPrerequisite(60128, QuestStatus.Completed));
 
-		AddObjective("killWendigo", L("Defeat Wendigo Escapees"), new KillObjective(13, "Sec_escape_wendigo"));
+		AddObjective("killWendigo", L("Defeat Wendigo Escapees"), new KillObjective(5, "Sec_escape_wendigo"));
 
 		AddReward(new ItemReward("expCard2", 1));
 		AddReward(new TakeItemReward("PRISON622_MQ_04_ITEM", -1));
@@ -824,7 +824,7 @@ public class Prison622Mq05Quest : QuestScript
 
 		AddPrerequisite(new QuestStatusPrerequisite(60129, QuestStatus.Completed));
 
-		AddObjective("absorbPower", L("Absorb the crystals' power"), new VariableCheckObjective(DPrison622QuestNpcsScript.CrystalPowerVar, 15, isPermanent: true));
+		AddObjective("absorbPower", L("Absorb the crystals' power"), new VariableCheckObjective(DPrison622QuestNpcsScript.CrystalPowerVar, 5, isPermanent: true));
 
 		AddReward(new ItemReward("expCard2", 1));
 		AddReward(new TakeItemReward("PRISON622_MQ_05_ITEM", -1));

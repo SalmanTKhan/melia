@@ -34,7 +34,7 @@ public class FHuevillage584QuestNpcsScript : GeneralScript
 	private readonly static QuestId Mq11 = new QuestId(18010);
 	private readonly static QuestId GirlInDanger = new QuestId(18190);
 
-	private const int OfferingToolsNeeded = 5;
+	private const int OfferingToolsNeeded = 1;
 
 	private static bool IsSauleFreed(Character character)
 		=> (character.Quests.IsActive(Mq08) && character.Quests.IsCompletable(Mq08)) || character.Quests.HasCompleted(Mq08);
@@ -667,7 +667,7 @@ public class Huevillage584Mq05Quest : QuestScript
 
 		AddPrerequisite(new QuestStatusPrerequisite(18001, QuestStatus.Completed));
 
-		AddObjective("collectTools", L("Collect Shrine Offering Tools"), new CollectItemObjective("HUEVILLAGE_58_4_MQ05_ITEM1", 5));
+		AddObjective("collectTools", L("Collect Shrine Offering Tools"), new CollectItemObjective("HUEVILLAGE_58_4_MQ05_ITEM1", 1));
 
 		AddReward(new ItemReward("expCard3", 1));
 	}
