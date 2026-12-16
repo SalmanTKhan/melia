@@ -464,6 +464,35 @@ namespace Melia.Zone.Scripting
 		/// <param name="character"></param>
 		/// <param name="key"></param>
 		/// <param name="varPrefix"></param>
+		/// <summary>
+		/// Restores the client-visible unlock flags for every warp statue
+		/// the character has activated. The permanent variables are the
+		/// source of truth; the session object properties the client's map
+		/// reads can get out of sync, which made unlocked warps disappear.
+		/// </summary>
+		/// <param name="character"></param>
+		public static void SyncWarpStatueUnlocks(Character character)
+		{
+			var keys = character.Variables.Perm.GetList()
+				.Select(kvp => kvp.Key)
+				.Where(name => name.StartsWith(WarpStatueVarPrefix) && character.Variables.Perm.GetBool(name))
+				.Select(name => name.Substring(WarpStatueVarPrefix.Length))
+				.Concat(DefaultWarpStatueKeys)
+				.ToList();
+
+			var obj = character.SessionObjects.Main;
+			foreach (var key in keys)
+			{
+				if (!PropertyTable.Exists("SessionObject", key))
+					continue;
+
+				if (obj.TryGetProp(key, out float value) && value != 0)
+					continue;
+
+				obj.Properties.SetFloat(key, 300);
+			}
+		}
+
 		private static bool IsStatueUsed(Character character, string key, string varPrefix)
 		{
 			if (varPrefix == WarpStatueVarPrefix && DefaultWarpStatueKeys.Contains(key))

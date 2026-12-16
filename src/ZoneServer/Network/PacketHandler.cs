@@ -336,6 +336,7 @@ namespace Melia.Zone.Network
 
 				Send.ZC_IES_MODIFY_LIST(conn);
 				Send.ZC_ITEM_INVENTORY_DIVISION_LIST(character);
+				Shortcuts.SyncWarpStatueUnlocks(character);
 				Send.ZC_SESSION_OBJECTS(character);
 				Send.ZC_OPTION_LIST(conn);
 				Send.ZC_SKILLMAP_LIST(character);

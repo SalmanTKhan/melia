@@ -23,6 +23,7 @@ using static Melia.Zone.Scripting.Shortcuts;
 
 public class CustomHuntingTasksScript : GeneralScript
 {
+
 	private const string ShopName = "HuntingTaskShop";
 	private const string ShopPointName = "hunting_task_shop";
 	private const string ShopPointScript = "GET_PVP_POINT";
@@ -39,6 +40,11 @@ public class CustomHuntingTasksScript : GeneralScript
 
 	protected override void Load()
 	{
+		// Baixada server content (9cb32100b), off by default: players were
+		// getting disconnected by these NPCs.
+		if (!Feature.IsEnabled("BaixadaNpcs"))
+			return;
+
 		if (!Feature.IsEnabled("CustomNpcs"))
 			return;
 
@@ -58,6 +64,9 @@ public class CustomHuntingTasksScript : GeneralScript
 	[On("EntityKilled")]
 	private void OnEntityKilled(object sender, CombatEventArgs args)
 	{
+		if (!Feature.IsEnabled("BaixadaNpcs"))
+			return;
+
 		if (args.Target is not Mob mob || mob.OwnerHandle != 0)
 			return;
 

@@ -14,10 +14,16 @@ using static Melia.Zone.Scripting.Shortcuts;
 
 public class CustomCoinExchangeShopsScript : GeneralScript
 {
+
 	private const string PointScript = "GET_PVP_POINT";
 
 	protected override void Load()
 	{
+		// Baixada server content (9cb32100b), off by default: players were
+		// getting disconnected by these NPCs.
+		if (!Feature.IsEnabled("BaixadaNpcs"))
+			return;
+
 		if (!Feature.IsEnabled("CustomNpcs"))
 			return;
 

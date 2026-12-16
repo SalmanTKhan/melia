@@ -89,6 +89,7 @@ namespace Melia.Zone.Skills.Handlers
 		{
 			_handlers[skillId] = handler;
 
+			this.LoadBuffHooks(skillId, handler);
 			ScriptableFunctions.Load(handler);
 		}
 
@@ -139,7 +140,17 @@ namespace Melia.Zone.Skills.Handlers
 			if (handler is ISkillCombatAttackAfterBonusesHandler afterBonusesAttackHandler) registerAttackFunc("SCR_Combat_AfterBonuses_Attack_" + skillId, afterBonusesAttackHandler.OnAttackAfterBonuses);
 			if (handler is ISkillCombatDefenseAfterBonusesHandler afterBonusesDefenseHandler) registerDefenseFunc("SCR_Combat_AfterBonuses_Defense_" + skillId, afterBonusesDefenseHandler.OnDefenseAfterBonuses);
 #pragma warning restore CS0618 // Type or member is obsolete
+		}
 
+		/// <summary>
+		/// Registers the buff start/end hooks the handler implements, which
+		/// are invoked for every skill a character has when a buff starts
+		/// or ends on them.
+		/// </summary>
+		/// <param name="skillId"></param>
+		/// <param name="handler"></param>
+		private void LoadBuffHooks(SkillId skillId, ISkillHandler handler)
+		{
 			if (handler is ISkillOnBuffStartHandler buffStartHandler)
 			{
 				ScriptableFunctions.SkillBuffHook.Register("SCR_Buff_OnStart_" + skillId, (skill, target, buff) =>

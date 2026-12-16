@@ -20,6 +20,7 @@ using static Melia.Zone.Scripting.Shortcuts;
 
 public class CustomNpcGemRecycler : GeneralScript
 {
+
 	private const int ColoredGemsPerAbrasive = 5;
 
 	private static readonly HashSet<int> ColoredGemIds = new()
@@ -33,6 +34,11 @@ public class CustomNpcGemRecycler : GeneralScript
 
 	protected override void Load()
 	{
+		// Baixada server content (9cb32100b), off by default: players were
+		// getting disconnected by these NPCs.
+		if (!Feature.IsEnabled("BaixadaNpcs"))
+			return;
+
 		if (!Feature.IsEnabled("CustomNpcs"))
 			return;
 

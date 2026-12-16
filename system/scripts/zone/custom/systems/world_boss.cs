@@ -30,6 +30,7 @@ using static Melia.Zone.Scripting.Shortcuts;
 
 public class CustomWorldBossScript : GeneralScript
 {
+
 	private static readonly int[] SpawnHours = { 0, 4, 8, 12, 16, 20 };
 	private const string BossClassNamePrefix = "M_random_boss_";
 	private const int MinMapLevel = 200;
@@ -46,6 +47,11 @@ public class CustomWorldBossScript : GeneralScript
 
 	protected override void Load()
 	{
+		// Baixada server content (9cb32100b), off by default: players were
+		// getting disconnected by these NPCs.
+		if (!Feature.IsEnabled("BaixadaNpcs"))
+			return;
+
 		if (!Feature.IsEnabled("CustomNpcs"))
 			return;
 
@@ -55,6 +61,9 @@ public class CustomWorldBossScript : GeneralScript
 	[On("HourTick")]
 	private void OnHourTick(object sender, TimeEventArgs args)
 	{
+		if (!Feature.IsEnabled("BaixadaNpcs"))
+			return;
+
 		if (!SpawnHours.Contains(args.Now.Hour))
 			return;
 

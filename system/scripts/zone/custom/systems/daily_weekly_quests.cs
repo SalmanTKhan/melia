@@ -26,6 +26,7 @@ using static Melia.Zone.Scripting.Shortcuts;
 
 public class CustomDailyWeeklyQuestsScript : GeneralScript
 {
+
 	private const int RewardItemId = ItemId.Misc_0533;
 
 	private static readonly RaceType[] Races = { RaceType.Klaida, RaceType.Paramune, RaceType.Forester, RaceType.Velnias, RaceType.Widling };
@@ -37,6 +38,11 @@ public class CustomDailyWeeklyQuestsScript : GeneralScript
 
 	protected override void Load()
 	{
+		// Baixada server content (9cb32100b), off by default: players were
+		// getting disconnected by these NPCs.
+		if (!Feature.IsEnabled("BaixadaNpcs"))
+			return;
+
 		if (!Feature.IsEnabled("CustomNpcs"))
 			return;
 
@@ -47,6 +53,9 @@ public class CustomDailyWeeklyQuestsScript : GeneralScript
 	[On("EntityKilled")]
 	private void OnEntityKilled(object sender, CombatEventArgs args)
 	{
+		if (!Feature.IsEnabled("BaixadaNpcs"))
+			return;
+
 		if (args.Target is not Mob mob || mob.MonsterType != RelationType.Enemy || mob.OwnerHandle != 0)
 			return;
 
@@ -64,6 +73,9 @@ public class CustomDailyWeeklyQuestsScript : GeneralScript
 	[On("PlayerClearedDungeon")]
 	private void OnPlayerClearedDungeon(object sender, PlayerDungeonEventArgs args)
 	{
+		if (!Feature.IsEnabled("BaixadaNpcs"))
+			return;
+
 		Daily.AddProgress(args.Character, TaskKind.Dungeon, 0);
 		Weekly.AddProgress(args.Character, TaskKind.Dungeon, 0);
 	}

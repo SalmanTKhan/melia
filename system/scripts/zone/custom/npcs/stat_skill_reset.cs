@@ -10,6 +10,7 @@ using static Melia.Zone.Scripting.Shortcuts;
 
 public class CustomNpcStatSkillReset : GeneralScript
 {
+
 	private const int VisItemId = ItemId.Vis;
 
 	private const int BasePrice = 100000;
@@ -21,6 +22,11 @@ public class CustomNpcStatSkillReset : GeneralScript
 
 	protected override void Load()
 	{
+		// Baixada server content (9cb32100b), off by default: players were
+		// getting disconnected by these NPCs.
+		if (!Feature.IsEnabled("BaixadaNpcs"))
+			return;
+
 		if (!Melia.Zone.Feature.IsEnabled("CustomNpcs"))
 			return;
 
