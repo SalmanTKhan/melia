@@ -192,7 +192,7 @@
 
 	// Enables the NPCs and systems merged from the Baixada server
 	// (coin exchanges, daily/weekly quests, hunting tasks, world boss,
-	// gem recycler, quality upgrader, stat/skill reset). Off, as they
+	// gem recycler, quality upgrader). Off, as they
 	// were getting players disconnected. Also requires CustomNpcs.
 	{ name: "BaixadaNpcs", enabled: false },
 
