@@ -458,13 +458,6 @@ namespace Melia.Zone.Scripting
 		}
 
 		/// <summary>
-		/// Returns whether the character already used the statue with the
-		/// given key.
-		/// </summary>
-		/// <param name="character"></param>
-		/// <param name="key"></param>
-		/// <param name="varPrefix"></param>
-		/// <summary>
 		/// Restores the client-visible unlock flags for every warp statue
 		/// the character has activated. The permanent variables are the
 		/// source of truth; the session object properties the client's map
@@ -493,6 +486,13 @@ namespace Melia.Zone.Scripting
 			}
 		}
 
+		/// <summary>
+		/// Returns whether the character already used the statue with the
+		/// given key.
+		/// </summary>
+		/// <param name="character"></param>
+		/// <param name="key"></param>
+		/// <param name="varPrefix"></param>
 		private static bool IsStatueUsed(Character character, string key, string varPrefix)
 		{
 			if (varPrefix == WarpStatueVarPrefix && DefaultWarpStatueKeys.Contains(key))

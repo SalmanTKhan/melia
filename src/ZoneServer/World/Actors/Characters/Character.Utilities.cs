@@ -17,6 +17,38 @@ namespace Melia.Zone.World.Actors.Characters
 {
 	public partial class Character
 	{
+		/// <summary>
+		/// Returns the hair/head model index of the visible wig or hood,
+		/// or 0 if none is shown.
+		/// </summary>
+		/// <remarks>
+		/// Every look update carries this index, and the client resets the
+		/// hair model whenever it's 0. Look updates for other slots, such as
+		/// blacksmith weapon appearances, must pass it along, or they hide
+		/// an equipped wig or hood.
+		/// </remarks>
+		public int GetHairLookIndex()
+		{
+			if ((this.VisibleEquip & VisibleEquip.Wig) == 0)
+				return 0;
+
+			var hairItem = this.Inventory.GetEquip(EquipSlot.Hair);
+			if (hairItem == null || hairItem is DummyEquipItem)
+				return 0;
+
+			var strArg = hairItem.Data?.Script?.StrArg;
+			if (string.IsNullOrEmpty(strArg))
+				return 0;
+
+			if (ZoneServer.Instance.Data.HairTypeDb.TryFindByClassName(strArg, out var hairData))
+				return hairData.Index;
+
+			if (ZoneServer.Instance.Data.HeadTypeDb.TryFind(this.Gender, strArg, out var headData))
+				return headData.Index;
+
+			return 0;
+		}
+
 		#region Property Management
 		/// <summary>
 		/// Sets a character property and sends it to the client.

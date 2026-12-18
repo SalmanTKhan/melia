@@ -676,7 +676,7 @@ namespace Melia.Zone.World.Actors.Characters
 
 					var equipBriquettingIndex = (int)equipItem.Properties.GetFloat(PropertyName.BriquettingIndex);
 					if (equipBriquettingIndex > 0)
-						Send.ZC_NORMAL.UpdateCharacterLook(this.Connection, character, equipBriquettingIndex, equipPair.Key);
+						Send.ZC_NORMAL.UpdateCharacterLook(this.Connection, character, equipBriquettingIndex, equipPair.Key, character.GetHairLookIndex());
 				}
 
 				if (character.HasParty || character.HasGuild)

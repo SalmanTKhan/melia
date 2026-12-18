@@ -1268,7 +1268,7 @@ namespace Melia.Zone.World.Actors.Characters.Components
 			// retrigger a model swap on the wearer, so this packet is needed.
 			var briquettingIndex = (int)item.Properties.GetFloat(PropertyName.BriquettingIndex);
 			if (briquettingIndex > 0)
-				Send.ZC_NORMAL.UpdateCharacterLook(this.Character, briquettingIndex, slot);
+				Send.ZC_NORMAL.UpdateCharacterLook(this.Character, briquettingIndex, slot, this.Character.GetHairLookIndex());
 
 			if (this.Character.IsOutOfBody())
 				Send.ZC_NORMAL.SetActorColor(this.Character, 255, 200, 100, 150, 0.01f);
@@ -1336,7 +1336,7 @@ namespace Melia.Zone.World.Actors.Characters.Components
 			// detached on the wearer and on nearby players.
 			var briquettingIndex = (int)item.Properties.GetFloat(PropertyName.BriquettingIndex);
 			if (briquettingIndex > 0)
-				Send.ZC_NORMAL.UpdateCharacterLook(this.Character, 0, slot);
+				Send.ZC_NORMAL.UpdateCharacterLook(this.Character, 0, slot, this.Character.GetHairLookIndex());
 
 			if (this.Character.IsOutOfBody())
 				Send.ZC_NORMAL.SetActorColor(this.Character, 255, 200, 100, 150, 0.01f);

@@ -37,8 +37,10 @@ public class FGele572QuestNpcsScript : GeneralScript
 
 	public const string DollKillVar = "Gabija.Gele572.DollKill";
 	private readonly static ConcurrentDictionary<string, DateTime> RevealedLand = new();
-	private QuestSpotSpec PurifySpots;
-	private QuestSpotSpec CreatePurifySpots() => new QuestSpotSpec
+	// Created once, rather than in Load, so the scroll's function can never
+	// see it unset; a null spec here broke the Purifying Doll scroll.
+	private static readonly QuestSpotSpec PurifySpots = CreatePurifySpots();
+	private static QuestSpotSpec CreatePurifySpots() => new QuestSpotSpec
 	{
 		Prefix = "GELE572_MQ_06_ACT",
 		MonsterId = 57271,
@@ -422,7 +424,6 @@ public class FGele572QuestNpcsScript : GeneralScript
 
 		// Corrupted lands the purification doll uncovers
 		//-------------------------------------------------------------------------
-		PurifySpots = CreatePurifySpots();
 		QuestSpots.Add(PurifySpots);
 
 		// Flower beside the shattered totem

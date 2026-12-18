@@ -41,8 +41,10 @@ namespace Melia.Zone.World.Actors.Components
 
 		public void AddEffect(string effectName, Effect effect)
 		{
+			// Attaching an effect the actor already carries replaces it,
+			// instead of throwing on the duplicate name.
 			lock (_effects)
-				_effects.Add(effectName, effect);
+				_effects[effectName] = effect;
 
 			this.BroadcastEffectAddition(effect);
 		}

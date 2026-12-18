@@ -407,7 +407,7 @@ namespace Melia.Zone.Network
 
 					var equipBriquettingIndex = (int)equipItem.Properties.GetFloat(PropertyName.BriquettingIndex);
 					if (equipBriquettingIndex > 0)
-						Send.ZC_NORMAL.UpdateCharacterLook(character, equipBriquettingIndex, equipPair.Key);
+						Send.ZC_NORMAL.UpdateCharacterLook(character, equipBriquettingIndex, equipPair.Key, character.GetHairLookIndex());
 				}
 				Send.ZC_ADDITIONAL_SKILL_POINT(character);
 				Send.ZC_SET_DAYLIGHT_INFO(character);
@@ -6518,8 +6518,12 @@ namespace Melia.Zone.Network
 				Log.Warning("CZ_CHANGE_REPRESENTATION_CLASS: User '{0}' tried to select a class they don't have {1}.", conn.Account.Name, jobId.ToString());
 				return;
 			}
-			character.JobId = jobId;
-			Send.ZC_NORMAL.UpdateSkillUI(character);
+			// The representative class is only the class the character is
+			// shown as. It must not touch JobId, the job that's played and
+			// receives all job EXP, or picking an older, maxed class as the
+			// representation silently stalls the current job's leveling.
+			character.Etc.Properties.SetFloat(PropertyName.RepresentationClassID, (int)jobId);
+			Send.ZC_OBJECT_PROPERTY(conn, character.Etc, PropertyName.RepresentationClassID);
 			character.AddonMessage(AddonMessage.UPDATE_REPRESENTATION_CLASS_ICON, "None", (int)jobId);
 		}
 
