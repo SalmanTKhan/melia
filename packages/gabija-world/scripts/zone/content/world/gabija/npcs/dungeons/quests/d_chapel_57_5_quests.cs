@@ -238,14 +238,6 @@ public class DChapel575QuestNpcsScript : GeneralScript
 
 			dialog.SetTitle(L("Follower Vaidas"));
 
-			if (character.Quests.IsActive(Mq09) && character.Quests.IsCompletable(Mq09))
-			{
-				await dialog.Msg(L("Is Brother Vaidutis alright?"));
-				await dialog.Msg(L("I would have been in serious trouble if not for your help."));
-				await dialog.Msg(L("Vaidutis went up to the 1st floor. Go to him."));
-				return;
-			}
-
 			if (character.Quests.IsActive(Mq07) && character.Quests.IsCompletable(Mq07))
 			{
 				await dialog.Msg(L("I have never seen a stone filled with this much holiness."));
@@ -259,13 +251,6 @@ public class DChapel575QuestNpcsScript : GeneralScript
 				await dialog.Msg(L("I would never have thought that you would defeat them this quickly."));
 				await dialog.Msg(L("Thank you for your help."));
 				await dialog.CompleteQuest(Mq08);
-				return;
-			}
-
-			if (character.Quests.IsActive(Mq09))
-			{
-				await dialog.Msg(L("Break the barrier at the central altar and find Vaidutis."));
-				character.Quests.ClearQuestTrack(Mq09);
 				return;
 			}
 
@@ -315,6 +300,23 @@ public class DChapel575QuestNpcsScript : GeneralScript
 					await dialog.Msg(L("Defeat the demons near the Holy Stone."));
 					character.Quests.Start(Mq07);
 					character.Inventory.Add(650716, 1, InventoryAddType.PickUp);
+				}
+				return;
+			}
+
+			// Vaidutis handles the main quest turn-in, so its reminders come after Vaidas's offers and turn-ins.
+			if (character.Quests.IsActive(Mq09))
+			{
+				if (character.Quests.IsCompletable(Mq09))
+				{
+					await dialog.Msg(L("Is Brother Vaidutis alright?"));
+					await dialog.Msg(L("I would have been in serious trouble if not for your help."));
+					await dialog.Msg(L("Vaidutis went up to the 1st floor. Go to him."));
+				}
+				else
+				{
+					await dialog.Msg(L("Break the barrier at the central altar and find Vaidutis."));
+					character.Quests.ClearQuestTrack(Mq09);
 				}
 				return;
 			}

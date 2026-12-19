@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using Melia.Test.Balance.Buff;
 using Melia.Test.Balance.Sfr;
-using Xunit.Abstractions;
+using Xunit;
 
 namespace Melia.Test.Balance
 {
@@ -134,6 +134,14 @@ namespace Melia.Test.Balance
 	/// </summary>
 	public class ConsoleOutput : ITestOutputHelper
 	{
+		public string Output => throw new NotImplementedException();
+
+		public void Write(string message)
+			=> Console.Write(message);
+
+		public void Write(string format, params object[] args)
+			=> Console.WriteLine(format, args);
+
 		/// <summary>
 		/// Writes one line.
 		/// </summary>

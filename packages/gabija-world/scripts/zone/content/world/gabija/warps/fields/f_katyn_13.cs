@@ -18,6 +18,6 @@ public class f_katyn_13WarpsScript : GeneralScript
 		AddWarp(759, "KATYN13_KATYN14", 270, From("f_katyn_13", -2725, 1296), To("f_katyn_14", 3391, -911));
 
 		// Poslinkis Forest to Septyni Glen
-		AddWarp(765, "KATYN13_HUEVILLAGE58_4", 270, From("f_katyn_13", -1079.035, -2373.376), To("f_huevillage_58_4", 1357, 353));
+		AddWarp(765, "KATYN13_HUEVILLAGE58_4", 270, From("f_katyn_13", -1039.04, -2373.38), To("f_huevillage_58_4", 1357, 353));
 	}
 }

@@ -15,11 +15,13 @@ using Melia.Zone.World.Actors;
 using Melia.Zone.World.Actors.Monsters;
 using Melia.Zone.World.Maps;
 using SixLabors.ImageSharp;
+using SixLabors.ImageSharp.Drawing;
 using SixLabors.ImageSharp.Drawing.Processing;
 using SixLabors.ImageSharp.Formats.Png;
 using SixLabors.ImageSharp.PixelFormats;
 using SixLabors.ImageSharp.Processing;
 using Yggdrasil.Geometry;
+using Path = System.IO.Path;
 
 namespace Melia.Zone
 {
@@ -154,122 +156,188 @@ namespace Melia.Zone
 		/// Creates an image of the map's ground and saves it to the given
 		/// file path to help visualize potential problems.
 		/// </summary>
-		/// <param name="filePath"></param>
-		/// <param name="map"></param>
-		public static void DrawMap(string filePath, Map map, float scale = 1.0f, float rotateAngle = 0)
+		public static void DrawMap(
+			string filePath,
+			Map map,
+			float scale = 1.0f,
+			float rotateAngle = 0)
 		{
 			var drawBorderBoxes = false;
 			var drawCellsColored = false;
 			var drawTriangles = false;
 			var drawSpawners = false;
 
-			var borderBoxColorOffset = 0x30;
-			var imageMarginSize = 100;
+			const int borderBoxColorOffset = 0x30;
+			const int imageMarginSize = 100;
+
+			if (!float.IsFinite(scale) || scale <= 0)
+				throw new ArgumentOutOfRangeException(nameof(scale));
+
+			if (!float.IsFinite(rotateAngle))
+				throw new ArgumentOutOfRangeException(nameof(rotateAngle));
 
 			var mapClassName = map.Data.ClassName;
 			var groundData = ZoneServer.Instance.Data.GroundDb.Find(mapClassName);
+
+			if (groundData == null)
+				throw new InvalidOperationException(
+					$"Ground data not found for map '{mapClassName}'.");
 
 			var vertices = groundData.Vertices;
 			var triangles = groundData.Triangles;
 			var polygons = groundData.Cells;
 
-			var left = (int)vertices.Min(a => a.X);
-			var right = (int)vertices.Max(a => a.X);
-			var bottom = (int)vertices.Min(a => a.Y);
-			var top = (int)vertices.Max(a => a.Y);
+			if (!vertices.Any())
+				throw new InvalidOperationException(
+					$"Map '{mapClassName}' has no ground vertices.");
+
+			var left = (int)Math.Floor(vertices.Min(a => a.X));
+			var right = (int)Math.Ceiling(vertices.Max(a => a.X));
+			var bottom = (int)Math.Floor(vertices.Min(a => a.Y));
+			var top = (int)Math.Ceiling(vertices.Max(a => a.Y));
 
 			var width = right - left + imageMarginSize * 2;
 			var height = top - bottom + imageMarginSize * 2;
+
 			var offsetX = -left + imageMarginSize;
 			var offsetY = -bottom + imageMarginSize;
 
-			using var image = new Image<Rgba32>(width, height);
-			image.Mutate(ctx => ctx.Clear(Color.Transparent));
+			using var image = new Image<Rgba32>(
+				width,
+				height,
+				Color.Transparent.ToPixel<Rgba32>());
 
-			foreach (var polygon in polygons)
+			image.Mutate(ctx => ctx.Paint(canvas =>
 			{
-				var r = GameRandom.Get().Next(0x77, 0xDD);
-				var g = GameRandom.Get().Next(0x77, 0xDD);
-				var b = GameRandom.Get().Next(0x77, 0xDD);
-				var color = new Rgba32((byte)r, (byte)g, (byte)b);
-
-				if (!drawCellsColored)
-					color = new Rgba32(207, 181, 118);
-
-				var points = polygon.Vertices.Select(a => new PointF(a.X + offsetX, height - (offsetY + a.Y))).ToArray();
-				image.Mutate(ctx => ctx.FillPolygon(color, points));
-
-				if (drawBorderBoxes)
+				// Draw ground polygons.
+				foreach (var polygon in polygons)
 				{
-					var minX = points.Min(a => a.X);
-					var maxX = points.Max(a => a.X);
-					var minY = points.Min(a => a.Y);
-					var maxY = points.Max(a => a.Y);
-					var borderColor = new Rgba32((byte)(r - borderBoxColorOffset), (byte)(g - borderBoxColorOffset), (byte)(b - borderBoxColorOffset));
+					var r = GameRandom.Get().Next(0x77, 0xDD);
+					var g = GameRandom.Get().Next(0x77, 0xDD);
+					var b = GameRandom.Get().Next(0x77, 0xDD);
 
-					image.Mutate(ctx => ctx.Draw(new SolidPen(borderColor), new RectangleF(minX, minY, maxX - minX, maxY - minY)));
-				}
-			}
+					var color = drawCellsColored
+						? Color.FromPixel(new Rgba32(
+							(byte)r, (byte)g, (byte)b))
+						: Color.FromPixel(new Rgba32(207, 181, 118));
 
-			if (drawTriangles)
-			{
-				var pen = new SolidPen(Color.Black);
+					var points = polygon.Vertices
+						.Select(a => new PointF(
+							a.X + offsetX,
+							height - (offsetY + a.Y)))
+						.ToArray();
 
-				foreach (var triangle in triangles)
-				{
-					var points = triangle.Vertices.Select(a => new PointF(a.X + offsetX, height - (offsetY + a.Y))).ToArray();
-					image.Mutate(ctx => ctx.DrawPolygon(pen, points));
-				}
-			}
+					if (points.Length < 3)
+						continue;
 
-			if (drawSpawners)
-			{
-				var brush = new SolidBrush(Color.FromRgba(255, 0, 0, 128));
-				var pen = new SolidPen(Color.FromRgba(0, 255, 255, 0));
+					canvas.Fill(
+						Brushes.Solid(color),
+						new Polygon(points));
 
-				var spawnAreasList = ZoneServer.Instance.World.GetSpawnAreas();
-				var collectionsInMap = spawnAreasList.Where(a => a.GetAllOnMap(map).Length != 0).ToList();
-
-				foreach (var collection in collectionsInMap)
-				{
-					var spawnAreas = collection.GetAllOnMap(map);
-					foreach (var spawnArea in spawnAreas)
+					// Draw cell bounding boxes.
+					if (drawBorderBoxes)
 					{
-						var points = spawnArea.Area.GetEdgePoints().Select(a => new PointF(a.X + offsetX, height - (offsetY + a.Y))).ToArray();
-						image.Mutate(ctx => ctx.FillPolygon(brush, points));
-						image.Mutate(ctx => ctx.DrawPolygon(pen, points));
+						var minX = points.Min(a => a.X);
+						var maxX = points.Max(a => a.X);
+						var minY = points.Min(a => a.Y);
+						var maxY = points.Max(a => a.Y);
+
+						var borderColor = Color.FromPixel(new Rgba32(
+							(byte)(r - borderBoxColorOffset),
+							(byte)(g - borderBoxColorOffset),
+							(byte)(b - borderBoxColorOffset)));
+
+						var border = new Polygon(new PointF[]
+						{
+					new PointF(minX, minY),
+					new PointF(maxX, minY),
+					new PointF(maxX, maxY),
+					new PointF(minX, maxY)
+						});
+
+						canvas.Draw(
+							Pens.Solid(borderColor),
+							border);
 					}
 				}
-			}
 
-			// Apply rotation if specified
+				// Draw ground triangles.
+				if (drawTriangles)
+				{
+					var pen = Pens.Solid(Color.Black);
+
+					foreach (var triangle in triangles)
+					{
+						var points = triangle.Vertices
+							.Select(a => new PointF(
+								a.X + offsetX,
+								height - (offsetY + a.Y)))
+							.ToArray();
+
+						if (points.Length < 3)
+							continue;
+
+						canvas.Draw(pen, new Polygon(points));
+					}
+				}
+
+				// Draw monster spawn areas.
+				if (drawSpawners)
+				{
+					var brush = Brushes.Solid(
+						Color.FromPixel(new Rgba32(255, 0, 0, 128)));
+
+					var pen = Pens.Solid(
+						Color.FromPixel(new Rgba32(0, 255, 255, 255)));
+
+					var spawnAreasList =
+						ZoneServer.Instance.World.GetSpawnAreas();
+
+					foreach (var collection in spawnAreasList)
+					{
+						var spawnAreas = collection.GetAllOnMap(map);
+
+						foreach (var spawnArea in spawnAreas)
+						{
+							var points = spawnArea.Area.GetEdgePoints()
+								.Select(a => new PointF(
+									a.X + offsetX,
+									height - (offsetY + a.Y)))
+								.ToArray();
+
+							if (points.Length < 3)
+								continue;
+
+							var shape = new Polygon(points);
+
+							canvas.Fill(brush, shape);
+							canvas.Draw(pen, shape);
+						}
+					}
+				}
+			}));
+
+			// Apply rotation.
 			if (rotateAngle != 0)
 			{
-				// Calculate new dimensions after rotation
-				var radians = rotateAngle * Math.PI / 180;
-				var cos = Math.Abs(Math.Cos(radians));
-				var sin = Math.Abs(Math.Sin(radians));
-				var newWidth = (int)(width * cos + height * sin);
-				var newHeight = (int)(width * sin + height * cos);
-
-				// Apply rotation directly to the image
-				image.Mutate(ctx => ctx
-					.Pad(newWidth, newHeight, Color.Transparent)
-					.Rotate(rotateAngle));
+				image.Mutate(ctx => ctx.Rotate(rotateAngle));
 			}
 
-			// Apply scaling if needed
+			// Apply scaling.
 			if (scale != 1.0f)
 			{
-				var newWidth = (int)(image.Width * scale);
-				var newHeight = (int)(image.Height * scale);
+				var newWidth = Math.Max(1, (int)(image.Width * scale));
+				var newHeight = Math.Max(1, (int)(image.Height * scale));
+
 				image.Mutate(ctx => ctx.Resize(newWidth, newHeight));
 			}
 
+			// Ensure the output directory exists.
 			filePath = Path.GetFullPath(filePath);
 
-			var folderPath = System.IO.Path.GetDirectoryName(filePath);
-			if (!Directory.Exists(folderPath))
+			var folderPath = Path.GetDirectoryName(filePath);
+
+			if (!string.IsNullOrEmpty(folderPath))
 				Directory.CreateDirectory(folderPath);
 
 			image.Save(filePath, new PngEncoder());

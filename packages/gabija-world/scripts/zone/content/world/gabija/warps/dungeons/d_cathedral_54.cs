@@ -18,7 +18,7 @@ public class d_cathedral_54WarpsScript : GeneralScript
 		AddWarp(4, "CATHEDRAL54_PILGRIM55", 270, From("d_cathedral_54", -1824, -566), To("f_pilgrimroad_55", 1579, -141));
 
 		// Grand Corridor to Penitence Route of Great Cathedral
-		AddWarp(5, "CATHEDRAL54_PILGRIM55_RE", 180, From("d_cathedral_54", -1474, 1122), To("f_pilgrimroad_55", -619, 662));
+		AddWarp(5, "CATHEDRAL54_PILGRIM55_RE", 180, From("d_cathedral_54", -1484, 1104.68), To("f_pilgrimroad_55", -619, 662));
 
 		// Grand Corridor to Sanctuary
 		AddWarp(6, "CATHEDRAL54_CATHEDRAL56", 87, From("d_cathedral_54", 1176.995, 593.0758), To("d_cathedral_56", 2110, 464));

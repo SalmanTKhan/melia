@@ -25,6 +25,11 @@ namespace Melia.Zone.Scripting
 		public string Name { get; set; }
 
 		/// <summary>
+		/// Gets or sets the registered dialog available on this actor.
+		/// </summary>
+		public string DialogName { get; set; }
+
+		/// <summary>
 		/// Gets or sets the faction the actor belongs to, which decides who
 		/// it fights and who can target it.
 		/// </summary>
@@ -114,6 +119,9 @@ namespace Melia.Zone.Scripting
 
 			if (!string.IsNullOrEmpty(spec.Name))
 				monster.Name = spec.Name;
+
+			if (!string.IsNullOrEmpty(spec.DialogName))
+				monster.DialogName = spec.DialogName;
 
 			// y is only a fallback for layers with no ground mesh to snap to.
 			var groundY = (float)y;

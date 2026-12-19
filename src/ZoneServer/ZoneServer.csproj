@@ -20,18 +20,15 @@
     <ProjectReference Include="..\Shared\Shared.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="DotRecast.Detour" Version="2025.2.1" />
-    <PackageReference Include="DotRecast.Recast" Version="2025.2.1" />
-    <PackageReference Include="DotRecast.Recast.Toolset" Version="2025.2.1" />
-    <PackageReference Include="ExecTails.Yggdrasil" Version="2.0.7" />
-    <PackageReference Include="ExecTails.Yggdrasil.Ai" Version="1.0.1" />
-    <PackageReference Include="ExecTails.Yggdrasil.Data.JSON" Version="1.0.1" />
-    <PackageReference Include="ExecTails.Yggdrasil.Db.MySql" Version="1.1.2" />
-    <PackageReference Include="ExecTails.Yggdrasil.Scripting" Version="1.0.1" />
-    <PackageReference Include="ExecTails.Yggdrasil.Structures" Version="1.0.1" />
+    <PackageReference Include="ExecTails.Yggdrasil" Version="2.0.11" />
+    <PackageReference Include="ExecTails.Yggdrasil.Ai" Version="2.0.0" />
+    <PackageReference Include="ExecTails.Yggdrasil.Data.JSON" Version="2.0.1" />
+    <PackageReference Include="ExecTails.Yggdrasil.Db.MySql" Version="2.0.1" />
+    <PackageReference Include="ExecTails.Yggdrasil.Scripting" Version="2.0.0" />
+    <PackageReference Include="ExecTails.Yggdrasil.Structures" Version="2.0.0" />
     <PackageReference Include="geometry4Sharp" Version="1.0.0" />
     <PackageReference Include="Microsoft.CSharp" Version="4.7.0" />
-    <PackageReference Include="SixLabors.ImageSharp" Version="3.1.11" />
-    <PackageReference Include="SixLabors.ImageSharp.Drawing" Version="2.1.7" />
+    <PackageReference Include="SixLabors.ImageSharp" Version="4.1.4" />
+    <PackageReference Include="SixLabors.ImageSharp.Drawing" Version="3.1.3" />
   </ItemGroup>
 </Project>

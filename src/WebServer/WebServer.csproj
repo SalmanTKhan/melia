@@ -23,8 +23,8 @@
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="EmbedIO" Version="3.5.2" />
-    <PackageReference Include="ExecTails.Yggdrasil" Version="2.0.7" />
-    <PackageReference Include="ExecTails.Yggdrasil.Data.JSON" Version="1.0.1" />
-    <PackageReference Include="ExecTails.Yggdrasil.Db.MySql" Version="1.1.2" />
+    <PackageReference Include="ExecTails.Yggdrasil" Version="2.0.11" />
+    <PackageReference Include="ExecTails.Yggdrasil.Data.JSON" Version="2.0.1" />
+    <PackageReference Include="ExecTails.Yggdrasil.Db.MySql" Version="2.0.1" />
   </ItemGroup>
 </Project>

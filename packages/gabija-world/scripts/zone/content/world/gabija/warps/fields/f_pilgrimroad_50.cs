@@ -12,7 +12,7 @@ public class f_pilgrimroad_50WarpsScript : GeneralScript
 	protected override void Load()
 	{
 		// Altar Way to Pilgrim Path
-		AddWarp(2, "PILGRIM50_PILGRIM47", 270, From("f_pilgrimroad_50", -1933.78, -1179), To("f_pilgrimroad_47", 1900, 2263));
+		AddWarp(2, "PILGRIM50_PILGRIM47", 270, From("f_pilgrimroad_50", -1893.78, -1179), To("f_pilgrimroad_47", 1900, 2263));
 
 		// Altar Way to Forest of Prayer
 		AddWarp(3, "PILGRIM50_PILGRIM51", 70, From("f_pilgrimroad_50", 2243, -1306), To("f_pilgrimroad_51", -923, -2053));

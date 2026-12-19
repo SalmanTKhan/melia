@@ -1,4 +1,4 @@
-﻿//--- Melia Script ----------------------------------------------------------
+//--- Melia Script ----------------------------------------------------------
 // Veja Ravine Quest NPCs
 //--- Description -----------------------------------------------------------
 // The Old Man of Andale Village, the Holy Pond, the injured villager and the
@@ -11,6 +11,7 @@ using Melia.Shared.Game.Const;
 using Melia.Zone.Scripting;
 using Melia.Zone.World.Actors.Characters;
 using Melia.Zone.World.Actors.Characters.Components;
+using Melia.Zone.World.Actors.Monsters;
 using Melia.Zone.World.Quests;
 using Melia.Zone.World.Quests.Objectives;
 using Melia.Zone.World.Quests.Prerequisites;
@@ -306,44 +307,12 @@ public class FHuevillage581QuestNpcsScript : GeneralScript
 
 		// Source of Corruption
 		//-------------------------------------------------------------------------
-		AddConditionalNpc(147372, L("Source of Corruption"), "HUEVILLAGE_58_1_SQ02_NPC", "f_huevillage_58_1", -179.40, 827.41, 90, c => !c.Quests.HasCompleted(Sq02), async dialog =>
-		{
-			var character = dialog.Player;
-
-			dialog.SetTitle(L("Source of Corruption"));
-
-			if (character.Quests.IsActive(Sq02) && character.Quests.IsCompletable(Sq02))
-			{
-				await dialog.Msg(L("With nothing left feeding it, the growth comes away from the ground in one piece."));
-				dialog.Npc.PlayEffect("I_explosion007_light", 2f);
-				await dialog.CompleteQuest(Sq02);
-				character.LookAround();
-				return;
-			}
-
-			if (!character.Quests.Has(Sq02) && character.Quests.MeetsPrerequisites(Sq02))
-			{
-				var answer = await dialog.SelectQuestOffer(Sq02, L("The growth draws strength from every beast around it, and pulling at it now would only tighten its hold."),
-					Option(L("Clear the ground around it first"), "accept"),
-					Option(L("Leave it standing"), "leave")
-				);
-
-				if (answer == "accept")
-				{
-					character.Quests.Start(Sq02);
-					return;
-				}
-				return;
-			}
-
-			if (character.Quests.IsActive(Sq02))
-			{
-				await dialog.Msg(L("The growth is still fed. Thin out the beasts of Veidma Uphill first."));
-				return;
-			}
-
-			await dialog.Msg(L("A knot of blackened growth, sunk into the slope of Veidma Uphill."));
-		}).WithEffect("F_ground132_dark_green_loop", 5f, EffectLocation.Bottom);
+		AddCorruptionSource(75, -179.40, 827.41, questGiver: true);
+		AddCorruptionSource(72, -428.33, 946.66);
+		AddCorruptionSource(73, -279.06, 996.87);
+		AddCorruptionSource(74, -41.62, 901.69);
+		AddCorruptionSource(76, -274.38, 680.84);
+		AddCorruptionSource(83, -330.37, 809.69);
 
 		// Hidden triggers
 		//-------------------------------------------------------------------------
@@ -373,6 +342,78 @@ public class FHuevillage581QuestNpcsScript : GeneralScript
 
 			await Task.CompletedTask;
 		});
+	}
+
+	private static void AddCorruptionSource(int anchorId, double x, double z, bool questGiver = false)
+	{
+		var uniqueName = questGiver ? "HUEVILLAGE_58_1_SQ02_NPC" : $"HUEVILLAGE_58_1_SQ02_NPC_{anchorId}";
+
+		bool IsVisible(Character character)
+		{
+			return !character.Quests.HasCompleted(Sq02)
+				&& (questGiver || character.Quests.IsActive(Sq02))
+				&& character.Variables.Perm.GetInt(Huevillage581Sq02Quest.ClearedSource, 0) != anchorId;
+		}
+
+		AddConditionalNpc(147372, L("Source of Corruption"), uniqueName, "f_huevillage_58_1", x, z, 90, IsVisible, async dialog =>
+		{
+			var character = dialog.Player;
+			var source = dialog.Npc;
+			dialog.SetTitle(L("Source of Corruption"));
+
+			if (!IsVisible(character))
+				return;
+
+			if (!character.Quests.IsActive(Sq02))
+			{
+				if (!character.Quests.Has(Sq02) && character.Quests.MeetsPrerequisites(Sq02))
+				{
+					var answer = await dialog.SelectQuestOffer(Sq02, L("The growths draw strength from the monsters around them. Clear the ground, then remove two of the sources."),
+						Option(L("I'll remove them"), "accept"),
+						Option(L("Leave them alone"), "leave"));
+
+					if (answer == "accept")
+					{
+						character.Quests.Start(Sq02);
+						character.LookAround();
+					}
+				}
+				else
+				{
+					await dialog.Msg(L("A knot of blackened growth, sunk into the slope of Veidma Uphill."));
+				}
+				return;
+			}
+
+			bool HasNearbyMonsters() => source.Map.GetActorsInRange<Mob>(source.Position, 100,
+				mob => mob.Layer == character.Layer && !mob.IsDead && character.CanTarget(mob)).Count > 0;
+
+			if (HasNearbyMonsters())
+			{
+				await dialog.Msg(L("Defeat the monsters near this source before trying to remove it."));
+				return;
+			}
+
+			var result = await character.TimeActions.StartAsync(L("Removing the source of corruption..."), L("Cancel"), "MAKING", TimeSpan.FromSeconds(3));
+			if (result != TimeActionResult.Completed || character.Map != source.Map || character.IsDead
+				|| !character.Quests.IsActive(Sq02) || !IsVisible(character))
+				return;
+
+			if (HasNearbyMonsters())
+			{
+				character.ServerMessage(L("Monsters are feeding this source again. Clear the area and try again."));
+				return;
+			}
+
+			source.PlayEffect("I_explosion007_light", 2f);
+			character.Quests.AddObjectiveProgress(Sq02, Huevillage581Sq02Quest.RemoveSources);
+			if (character.Quests.IsCompletable(Sq02))
+				character.Quests.Complete(Sq02);
+			else
+				character.Variables.Perm.Set(Huevillage581Sq02Quest.ClearedSource, anchorId);
+
+			character.LookAround();
+		}).WithEffect("F_ground132_dark_green_loop", 5f, EffectLocation.Bottom);
 	}
 
 	/// <summary>
@@ -546,26 +587,34 @@ public class Huevillage581Sq01Quest : QuestScript
 //-----------------------------------------------------------------------------
 public class Huevillage581Sq02Quest : QuestScript
 {
+	internal const string ClearedSource = "Gabija.Huevillage581.Sq02.ClearedSource";
+	internal const string RemoveSources = "removeSources";
+
 	protected override void Load()
 	{
 		SetClientId(18160);
 		SetUnlock(QuestUnlockType.AllAtOnce);
 		SetName(L("Removing Pollutants in Veidma Uphill"));
-		SetDescription(L("A source of corruption on the Veidma Uphill slope grows stronger with every beast around it."));
+		SetDescription(L("Clear the monsters around the sources of corruption in Veidma Uphill and remove two sources."));
 		SetType(QuestType.Sub);
 		SetLocation("f_huevillage_58_1");
 		SetAutoTracked(true);
 		SetCancelable(true);
 
-		SetPhase(QuestStatus.Possible, "HUEVILLAGE_58_1_SQ02_NPC", "f_huevillage_58_1", L("Check the source of corruption in Veidma Uphill"), L("Something is corrupting the surroundings of Veidma Uphill. Defeat the source."));
-		SetPhase(QuestStatus.InProgress, "HUEVILLAGE_58_1_SQ02_NPC", "f_huevillage_58_1", L("Removing Pollutants in Veidma Uphill"), L("The source of corruption is becoming stronger with the monsters. Defeat the monsters nearby and remove the source when it is weakened."));
-		SetPhase(QuestStatus.Success, "HUEVILLAGE_58_1_SQ02_NPC", "f_huevillage_58_1", L("Removing Pollutants in Veidma Uphill"), L("The source of corruption is weakened. Remove it."));
+		SetPhase(QuestStatus.Possible, "HUEVILLAGE_58_1_SQ02_NPC", "f_huevillage_58_1", L("Check the source of corruption in Veidma Uphill"), L("Something is corrupting the surroundings of Veidma Uphill. Find and remove two sources."));
+		SetPhase(QuestStatus.InProgress, "", "f_huevillage_58_1", L("Remove the sources of corruption"), L("Defeat the monsters near each source before removing it."));
 
 		AddPrerequisite(new LevelPrerequisite(16));
 
-		AddObjective("clearUphill", L("Defeat the monsters around the source of corruption"), new KillObjective(12, "Beetow", "Siaulav_bow"));
+		AddObjective(RemoveSources, L("Remove the sources of corruption"), new ManualObjective(2));
 
 		AddReward(new ItemReward("expCard3", 2));
+	}
+
+	public override void OnCancel(Character character, Quest quest)
+	{
+		character.Variables.Perm.Remove(ClearedSource);
+		character.LookAround();
 	}
 }
 

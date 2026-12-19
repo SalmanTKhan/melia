@@ -112,17 +112,6 @@ namespace Melia.Social.Network
 		}
 
 		/// <summary>
-		/// Called after data sent is no longer needed by the connection.
-		/// </summary>
-		/// <param name="data"></param>
-		/// <param name="length"></param>
-		/// <param name="type"></param>
-		protected override void PostSend(byte[] data, int length, PostSendType type)
-		{
-			ArrayPool<byte>.Shared.Return(data);
-		}
-
-		/// <summary>
 		/// Handles the given packet for this connection.
 		/// </summary>
 		/// <param name="packet"></param>

@@ -1663,8 +1663,14 @@ namespace Melia.Zone.Commands
 			var buffName = args.Get(0);
 			if (!Enum.TryParse<BuffId>(buffName, out var buffId))
 			{
-				sender.ServerMessage(Localization.Get("Buff '{0}' not found."), buffName);
-				return CommandResult.Okay;
+				// Buffs that exist only in the data (e.g. modkit buffs in user/db/buffs.txt)
+				// have no BuffId name, so look the class name up in the buff database.
+				if (!ZoneServer.Instance.Data.BuffDb.TryFind(buffName, out var buffData))
+				{
+					sender.ServerMessage(Localization.Get("Buff '{0}' not found."), buffName);
+					return CommandResult.Okay;
+				}
+				buffId = (BuffId)buffData.Id;
 			}
 
 			var duration = TimeSpan.FromSeconds(30);
