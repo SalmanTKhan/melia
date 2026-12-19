@@ -5,7 +5,6 @@ using Melia.Shared.Game.Const;
 using Melia.Zone;
 using Melia.Zone.Skills;
 using Xunit;
-using Xunit.Abstractions;
 
 namespace Melia.Test.Balance
 {

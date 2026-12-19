@@ -8,7 +8,6 @@ using Melia.Zone.World.Actors.Characters;
 using Melia.Zone.World.Actors.Monsters;
 using Melia.Zone.World.Items;
 using Xunit;
-using Xunit.Abstractions;
 
 namespace Melia.Test.Balance.Sfr
 {

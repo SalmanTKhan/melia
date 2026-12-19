@@ -14,12 +14,7 @@ using Melia.Zone.Skills.SplashAreas;
 using Melia.Zone.World.Actors;
 using Melia.Zone.World.Actors.Monsters;
 using Melia.Zone.World.Maps;
-using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.Drawing;
-using SixLabors.ImageSharp.Drawing.Processing;
-using SixLabors.ImageSharp.Formats.Png;
-using SixLabors.ImageSharp.PixelFormats;
-using SixLabors.ImageSharp.Processing;
+using SkiaSharp;
 using Yggdrasil.Geometry;
 using Path = System.IO.Path;
 
@@ -202,27 +197,65 @@ namespace Melia.Zone
 			var offsetX = -left + imageMarginSize;
 			var offsetY = -bottom + imageMarginSize;
 
-			using var image = new Image<Rgba32>(
-				width,
-				height,
-				Color.Transparent.ToPixel<Rgba32>());
+			using var bitmap = new SKBitmap(width, height);
+			using var canvas = new SKCanvas(bitmap);
+			canvas.Clear(SKColors.Transparent);
 
-			image.Mutate(ctx => ctx.Paint(canvas =>
+			// Draw ground polygons.
+			foreach (var polygon in polygons)
 			{
-				// Draw ground polygons.
-				foreach (var polygon in polygons)
+				var r = GameRandom.Get().Next(0x77, 0xDD);
+				var g = GameRandom.Get().Next(0x77, 0xDD);
+				var b = GameRandom.Get().Next(0x77, 0xDD);
+
+				var color = drawCellsColored
+					? new SKColor(
+						(byte)r, (byte)g, (byte)b)
+					: new SKColor(207, 181, 118);
+
+				var points = polygon.Vertices
+					.Select(a => new SKPoint(
+						a.X + offsetX,
+						height - (offsetY + a.Y)))
+					.ToArray();
+
+				if (points.Length < 3)
+					continue;
+
+				DrawPolygon(canvas, points, color);
+
+				// Draw cell bounding boxes.
+				if (drawBorderBoxes)
 				{
-					var r = GameRandom.Get().Next(0x77, 0xDD);
-					var g = GameRandom.Get().Next(0x77, 0xDD);
-					var b = GameRandom.Get().Next(0x77, 0xDD);
+					var minX = points.Min(a => a.X);
+					var maxX = points.Max(a => a.X);
+					var minY = points.Min(a => a.Y);
+					var maxY = points.Max(a => a.Y);
 
-					var color = drawCellsColored
-						? Color.FromPixel(new Rgba32(
-							(byte)r, (byte)g, (byte)b))
-						: Color.FromPixel(new Rgba32(207, 181, 118));
+					var borderColor = new SKColor(
+						(byte)(r - borderBoxColorOffset),
+						(byte)(g - borderBoxColorOffset),
+						(byte)(b - borderBoxColorOffset));
 
-					var points = polygon.Vertices
-						.Select(a => new PointF(
+					var border = new SKPoint[]
+					{
+						new SKPoint(minX, minY),
+						new SKPoint(maxX, minY),
+						new SKPoint(maxX, maxY),
+						new SKPoint(minX, maxY)
+					};
+
+					DrawPolygon(canvas, border, borderColor, SKPaintStyle.Stroke);
+				}
+			}
+
+			// Draw ground triangles.
+			if (drawTriangles)
+			{
+				foreach (var triangle in triangles)
+				{
+					var points = triangle.Vertices
+						.Select(a => new SKPoint(
 							a.X + offsetX,
 							height - (offsetY + a.Y)))
 						.ToArray();
@@ -230,46 +263,24 @@ namespace Melia.Zone
 					if (points.Length < 3)
 						continue;
 
-					canvas.Fill(
-						Brushes.Solid(color),
-						new Polygon(points));
-
-					// Draw cell bounding boxes.
-					if (drawBorderBoxes)
-					{
-						var minX = points.Min(a => a.X);
-						var maxX = points.Max(a => a.X);
-						var minY = points.Min(a => a.Y);
-						var maxY = points.Max(a => a.Y);
-
-						var borderColor = Color.FromPixel(new Rgba32(
-							(byte)(r - borderBoxColorOffset),
-							(byte)(g - borderBoxColorOffset),
-							(byte)(b - borderBoxColorOffset)));
-
-						var border = new Polygon(new PointF[]
-						{
-					new PointF(minX, minY),
-					new PointF(maxX, minY),
-					new PointF(maxX, maxY),
-					new PointF(minX, maxY)
-						});
-
-						canvas.Draw(
-							Pens.Solid(borderColor),
-							border);
-					}
+					DrawPolygon(canvas, points, SKColors.Black, SKPaintStyle.Stroke);
 				}
+			}
 
-				// Draw ground triangles.
-				if (drawTriangles)
+			// Draw monster spawn areas.
+			if (drawSpawners)
+			{
+				var spawnAreasList =
+					ZoneServer.Instance.World.GetSpawnAreas();
+
+				foreach (var collection in spawnAreasList)
 				{
-					var pen = Pens.Solid(Color.Black);
+					var spawnAreas = collection.GetAllOnMap(map);
 
-					foreach (var triangle in triangles)
+					foreach (var spawnArea in spawnAreas)
 					{
-						var points = triangle.Vertices
-							.Select(a => new PointF(
+						var points = spawnArea.Area.GetEdgePoints()
+							.Select(a => new SKPoint(
 								a.X + offsetX,
 								height - (offsetY + a.Y)))
 							.ToArray();
@@ -277,60 +288,25 @@ namespace Melia.Zone
 						if (points.Length < 3)
 							continue;
 
-						canvas.Draw(pen, new Polygon(points));
+						DrawPolygon(canvas, points, new SKColor(255, 0, 0, 128));
+						DrawPolygon(canvas, points, SKColors.Cyan, SKPaintStyle.Stroke);
 					}
 				}
-
-				// Draw monster spawn areas.
-				if (drawSpawners)
-				{
-					var brush = Brushes.Solid(
-						Color.FromPixel(new Rgba32(255, 0, 0, 128)));
-
-					var pen = Pens.Solid(
-						Color.FromPixel(new Rgba32(0, 255, 255, 255)));
-
-					var spawnAreasList =
-						ZoneServer.Instance.World.GetSpawnAreas();
-
-					foreach (var collection in spawnAreasList)
-					{
-						var spawnAreas = collection.GetAllOnMap(map);
-
-						foreach (var spawnArea in spawnAreas)
-						{
-							var points = spawnArea.Area.GetEdgePoints()
-								.Select(a => new PointF(
-									a.X + offsetX,
-									height - (offsetY + a.Y)))
-								.ToArray();
-
-							if (points.Length < 3)
-								continue;
-
-							var shape = new Polygon(points);
-
-							canvas.Fill(brush, shape);
-							canvas.Draw(pen, shape);
-						}
-					}
-				}
-			}));
-
-			// Apply rotation.
-			if (rotateAngle != 0)
-			{
-				image.Mutate(ctx => ctx.Rotate(rotateAngle));
 			}
 
-			// Apply scaling.
-			if (scale != 1.0f)
-			{
-				var newWidth = Math.Max(1, (int)(image.Width * scale));
-				var newHeight = Math.Max(1, (int)(image.Height * scale));
-
-				image.Mutate(ctx => ctx.Resize(newWidth, newHeight));
-			}
+			var rotation = SKMatrix.CreateRotationDegrees(rotateAngle, width / 2f, height / 2f);
+			var bounds = rotation.MapRect(SKRect.Create(width, height));
+			var outputWidth = Math.Max(1, (int)(Math.Ceiling(bounds.Width) * scale));
+			var outputHeight = Math.Max(1, (int)(Math.Ceiling(bounds.Height) * scale));
+			using var output = new SKBitmap(outputWidth, outputHeight);
+			using var outputCanvas = new SKCanvas(output);
+			outputCanvas.Clear(SKColors.Transparent);
+			outputCanvas.Scale(outputWidth / bounds.Width, outputHeight / bounds.Height);
+			outputCanvas.Translate(-bounds.Left, -bounds.Top);
+			outputCanvas.Concat(rotation);
+			using var image = SKImage.FromBitmap(bitmap);
+			outputCanvas.DrawImage(image, 0, 0, new SKSamplingOptions(SKFilterMode.Linear));
+			outputCanvas.Flush();
 
 			// Ensure the output directory exists.
 			filePath = Path.GetFullPath(filePath);
@@ -340,7 +316,18 @@ namespace Melia.Zone
 			if (!string.IsNullOrEmpty(folderPath))
 				Directory.CreateDirectory(folderPath);
 
-			image.Save(filePath, new PngEncoder());
+			using var png = output.Encode(SKEncodedImageFormat.Png, 100);
+			using var stream = File.Create(filePath);
+			png.SaveTo(stream);
 		}
+
+		private static void DrawPolygon(SKCanvas canvas, SKPoint[] points, SKColor color, SKPaintStyle style = SKPaintStyle.Fill)
+		{
+			using var path = new SKPath();
+			path.AddPoly(points, close: true);
+			using var paint = new SKPaint { Color = color, Style = style, StrokeWidth = 1, IsAntialias = true };
+			canvas.DrawPath(path, paint);
+		}
+
 	}
 }

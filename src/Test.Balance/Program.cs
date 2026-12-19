@@ -25,6 +25,12 @@ namespace Melia.Test.Balance
 		/// <param name="args"></param>
 		public static int Main(string[] args)
 		{
+			if (Array.Exists(args, arg => arg is "--server" or "--internal-msbuild-node"))
+				return Xunit.MicrosoftTestingPlatform.TestPlatformTestFramework.RunAsync(args, SelfRegisteredExtensions.AddSelfRegisteredExtensions).GetAwaiter().GetResult();
+
+			if (args.Length > 0)
+				return Xunit.Runner.InProc.SystemConsole.ConsoleRunner.Run(args).GetAwaiter().GetResult();
+
 			Environment.SetEnvironmentVariable(BalanceSuites.SfrVariable, "1");
 			Environment.SetEnvironmentVariable(SfrPricingTests.ApplyVariable, "1");
 			Environment.SetEnvironmentVariable(BalanceSuites.BuffVariable, "1");

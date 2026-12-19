@@ -5,7 +5,6 @@ using System.Linq;
 using System.Text;
 using Melia.Zone;
 using Xunit;
-using Xunit.Abstractions;
 
 namespace Melia.Test.Balance.Sfr
 {

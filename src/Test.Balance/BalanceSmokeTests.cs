@@ -3,7 +3,6 @@ using Melia.Shared.Game.Const;
 using Melia.Shared.World;
 using Melia.Zone;
 using Xunit;
-using Xunit.Abstractions;
 
 namespace Melia.Test.Balance
 {

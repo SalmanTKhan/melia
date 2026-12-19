@@ -11,7 +11,6 @@ using Melia.Zone.World.Actors.Characters;
 using Melia.Zone.World.Actors.Monsters;
 using Melia.Test.Balance.Buff;
 using Xunit;
-using Xunit.Abstractions;
 
 namespace Melia.Test.Balance.Sfr
 {
