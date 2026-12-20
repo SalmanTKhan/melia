@@ -93,9 +93,9 @@
 // Cataphract
 //---------------------------------------------------------------------------
 { skillId: 10601, className: "Cataphract_Impaler", name: "Impaler", basicSp: 7, lvUpSpendSp: 0.83, splashRate: 8, factor: 94, factorByLevel: 12.2, hitCount: 1, multiHitCount: 3, cooldownTime: 12000 },
-{ skillId: 10602, className: "Cataphract_EarthWave", name: "Earth Wave", basicSp: 5, lvUpSpendSp: 0.56, splashRate: 15, factor: 32, factorByLevel: 4.1, hitCount: 1, multiHitCount: 3, cooldownTime: 7000, overheatCount: "2" },
+{ skillId: 10602, className: "Cataphract_EarthWave", name: "Earth Wave", basicSp: 5, lvUpSpendSp: 0.56, splashRate: 15, factor: 32, factorByLevel: 4.1, hitCount: 1, multiHitCount: 5, cooldownTime: 7000, overheatCount: "2" },
 { skillId: 10603, className: "Cataphract_Trot", name: "Trot", basicSp: 8, lvUpSpendSp: 0.73, splashRate: 0, factor: 100, hitCount: 1, multiHitCount: 1, cooldownTime: 5000, captionRatio1: 5, captionRatio1ByLevel: 1 },
-{ skillId: 10604, className: "Cataphract_SteedCharge", name: "Steed Charge", basicSp: 6, lvUpSpendSp: 0.72, splashRate: 10, factor: 60, factorByLevel: 7.8, hitCount: 1, multiHitCount: 2, cooldownTime: 8000, overheatCount: "0" },
+{ skillId: 10604, className: "Cataphract_SteedCharge", name: "Steed Charge", basicSp: 6, lvUpSpendSp: 0.72, splashRate: 10, factor: 60, factorByLevel: 7.8, hitCount: 1, multiHitCount: 3, cooldownTime: 8000, overheatCount: "0" },
 { skillId: 10605, className: "Cataphract_DoomSpike", name: "Doom Spike", basicSp: 8, lvUpSpendSp: 0.69, splashRate: 4, factor: 36, factorByLevel: 3.6, hitCount: 1, multiHitCount: 6, cooldownTime: 12500, overheatCount: "3" },
 { skillId: 10606, className: "Cataphract_Rush", name: "Rush", basicSp: 14, lvUpSpendSp: 0.94, splashRate: 8, factor: 369, factorByLevel: 27.3, hitCount: 1, multiHitCount: 11, cooldownTime: 5000, enableCastMove: true },
 { skillId: 10607, className: "Cataphract_DraggingDeath", name: "Dragging Death", splashRate: 3, factor: 100, hitCount: 1, multiHitCount: 1, cooldownTime: 12150 },

@@ -80,7 +80,7 @@ namespace Melia.Zone.Skills.Handlers.Cataphract
 
 			foreach (var target in targetList.LimitBySDR(caster, skill))
 			{
-				var modifier = SkillModifier.MultiHit(3);
+				var modifier = SkillModifier.MultiHit(skill.Data.MultiHitCount);
 				var skillHitResult = SCR_SkillHit(caster, target, skill, modifier);
 
 				target.TakeDamage(skillHitResult.Damage, caster);
