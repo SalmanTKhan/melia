@@ -406,7 +406,9 @@ public class DChapel575QuestNpcsScript : GeneralScript
 		AddConditionalNpc(MonsterId.Block_Fence, "", "CHAPLE575_MQ_09_FENCE", "d_chapel_57_5", 363, -783, 0, IsDemonBarrierUp)
 			.WithEffect("F_lineup021_alpha", 1f, EffectLocation.Bottom);
 
-		AddConditionalNpc(40071, L("Underground Central Barrier"), "CHAPLE575_MQ_09", "d_chapel_57_5", 363, -782, 90, IsDemonBarrierUp, async dialog =>
+		// Put the dialog target on the approach side, outside the collision
+		// circle. The fence model itself cannot be used for interaction.
+		AddConditionalNpc(147372, L("Underground Central Barrier"), "CHAPLE575_MQ_09", "d_chapel_57_5", 280, -782, 90, IsDemonBarrierUp, async dialog =>
 		{
 			var character = dialog.Player;
 
@@ -419,15 +421,17 @@ public class DChapel575QuestNpcsScript : GeneralScript
 				if (brokeSeal != TimeActionResult.Completed)
 					return;
 
-				character.ServerMessage(L("The barrier shudders and gives way. Something massive stirs behind it."));
-
-				this.SetDemonBarrier(false);
-				character.Quests.StartQuestTrack(Mq09);
+				if (character.Quests.StartQuestTrack(Mq09))
+				{
+					this.SetDemonBarrier(false);
+					character.LookAround();
+					character.ServerMessage(L("The barrier shudders and gives way. Something massive stirs behind it."));
+				}
 				return;
 			}
 
 			await dialog.Msg(L("A dark barrier blocks the way to the first floor."));
-		}).WithEffect("F_lineup021_alpha", 1f, EffectLocation.Bottom);
+		}).WithEffect("F_light055_blue", 2f, EffectLocation.Bottom);
 
 	}
 
@@ -437,7 +441,8 @@ public class DChapel575QuestNpcsScript : GeneralScript
 	/// <param name="character"></param>
 	/// <returns></returns>
 	private static bool IsDemonBarrierUp(Character character)
-		=> character.Quests.IsActive(Mq09) && !character.Quests.IsCompletable(Mq09);
+		=> character.Quests.IsActive(Mq09) && !character.Quests.IsCompletable(Mq09)
+			&& character.Tracks.ActiveTrack?.Id != Chaple575Mq09Track.Id;
 
 	/// <summary>
 	/// Puts the wall in the corridor up or takes it down.

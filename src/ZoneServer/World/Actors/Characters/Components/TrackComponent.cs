@@ -23,6 +23,13 @@ namespace Melia.Zone.World.Actors.Characters.Components
 		private int _trackLayer;
 		private int _returnLayer;
 		private Track _endingTrack;
+		private bool _finishing;
+
+		/// <summary>
+		/// Returns true while a track is running or being wrapped up, during
+		/// which no other track can start.
+		/// </summary>
+		public bool IsBusy => this.ActiveTrack != null || _endingTrack != null || _finishing;
 
 		/// <summary>
 		/// Raised when the character starts a track.
@@ -377,8 +384,29 @@ namespace Melia.Zone.World.Actors.Characters.Components
 			if (track == null)
 				return;
 
+			track.HandedOver = true;
+
 			if (TrackScript.TryGet(track.Id, out var trackScript))
 				trackScript.OnHandOver(this.Character, track);
+		}
+
+		/// <summary>
+		/// Lets go of the active track's own dialog if the track runs on past
+		/// its cutscene and has nothing to say, so the player can interact
+		/// with NPCs during it.
+		/// </summary>
+		public void ReleaseIdleDialog()
+		{
+			var track = this.ActiveTrack;
+			var connection = this.Character.Connection;
+
+			if (track?.Dialog == null || !track.HandedOver || connection.CurrentDialog != track.Dialog)
+				return;
+
+			if (track.Dialog.State == DialogState.Waiting || (track.PendingDialog != null && !track.PendingDialog.IsCompleted))
+				return;
+
+			connection.CurrentDialog = null;
 		}
 
 		/// <summary>
@@ -473,6 +501,24 @@ namespace Melia.Zone.World.Actors.Characters.Components
 		/// <param name="track"></param>
 		private void Complete(Track track)
 		{
+			// Holds back follow-up tracks until this one is cleaned up.
+			_finishing = true;
+			try
+			{
+				this.CompleteInternal(track);
+			}
+			finally
+			{
+				_finishing = false;
+			}
+		}
+
+		/// <summary>
+		/// Runs the track's completion and clean up.
+		/// </summary>
+		/// <param name="track"></param>
+		private void CompleteInternal(Track track)
+		{
 			if (TrackScript.TryGet(track.Id, out var trackScript))
 				trackScript.OnComplete(this.Character, track);
 
@@ -509,6 +555,23 @@ namespace Melia.Zone.World.Actors.Characters.Components
 			if (this.ActiveTrack == null)
 				return;
 
+			// Holds back follow-up tracks until this one is cleaned up.
+			_finishing = true;
+			try
+			{
+				this.CancelInternal();
+			}
+			finally
+			{
+				_finishing = false;
+			}
+		}
+
+		/// <summary>
+		/// Runs the active track's cancellation and clean up.
+		/// </summary>
+		private void CancelInternal()
+		{
 			var track = this.ActiveTrack;
 			this.ActiveTrack = null;
 

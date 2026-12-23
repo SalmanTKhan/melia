@@ -16,6 +16,9 @@ public class CustomNpcStatSkillReset : GeneralScript
 	private const int BasePrice = 100000;
 	private const int MaxPrice = 1600000;
 
+	private const int RankResetBasePrice = 500000;
+	private const int RankResetMaxPrice = 8000000;
+
 	private const int SkillPointCoinItemId = ItemId.Misc_0533;
 	private const int SkillPointPrice = 100;
 	private const int MaxSkillPointPurchases = 5;
@@ -47,12 +50,19 @@ public class CustomNpcStatSkillReset : GeneralScript
 		var statPriceStr = FormatSilver(statPrice);
 		var skillPriceStr = FormatSilver(skillPrice);
 
+		var rankResetCount = player.Variables.Perm.GetInt("RankResetCount");
+		var rankPrice = CalculatePrice(rankResetCount, RankResetBasePrice, RankResetMaxPrice);
+		var rankResetEnabled = ZoneServer.Instance.Conf.World.ClassCircleSystem;
+
 		var greeting = L("Greetings, adventurer. I am Seraphina, an angel of the goddess Laima. I can help you redistribute your stat points or reset your skill points, for a fee that increases with each use.");
+		if (rankResetEnabled)
+			greeting += " " + L("I can even return you to the start of your path, so you may choose your classes anew.");
 
 		var selection = await dialog.Select(greeting,
 			Option(LF("Stat Reset ({0} Silver)", statPriceStr), "stat_reset"),
 			Option(LF("Skill Reset ({0} Silver)", skillPriceStr), "skill_reset"),
 			Option(LF("Ability Reset ({0} Silver)", FormatSilver(abilityPrice)), "ability_reset"),
+			Option(LF("Rank Reset ({0} Silver)", FormatSilver(rankPrice)), "rank_reset", () => rankResetEnabled),
 			Option(LF("Skill Point ({0} Wings of Vaivora Coins, {1}/{2})", SkillPointPrice, skillPointPurchases, MaxSkillPointPurchases), "skill_point"),
 			Option(L("No thanks."), "cancel")
 		);
@@ -67,6 +77,9 @@ public class CustomNpcStatSkillReset : GeneralScript
 				break;
 			case "ability_reset":
 				await this.HandleAbilityReset(dialog, player, abilityPrice, abilityResetCount);
+				break;
+			case "rank_reset":
+				await this.HandleRankReset(dialog, player, rankPrice, rankResetCount);
 				break;
 			case "skill_point":
 				await this.HandleSkillPointPurchase(dialog, player, skillPointPurchases);
@@ -154,6 +167,54 @@ public class CustomNpcStatSkillReset : GeneralScript
 		await dialog.Msg(LF("Your abilities have been reset successfully.\n\nYour next ability reset will cost {0} Silver.", FormatSilver(CalculatePrice(resetCount + 1))));
 	}
 
+	private async Task HandleRankReset(Dialog dialog, Character player, int price, int resetCount)
+	{
+		if (player.Jobs.Count <= 1)
+		{
+			await dialog.Msg(L("You are still at the very beginning of your path. There is nothing for me to undo."));
+			return;
+		}
+
+		var confirmMsg = LF("A rank reset will cost {0} Silver.\nYou have used this service {1} time(s) before.", FormatSilver(price), resetCount);
+
+		if (!player.HasSilver(price))
+		{
+			await dialog.Msg(LF("{0}\n\nYou don't have enough Silver. You need {1} Silver.", confirmMsg, FormatSilver(price)));
+			return;
+		}
+
+		await dialog.Msg(L("You will lose every class and circle past your first one, and your skills and attributes will be reset. The class experience you gathered is kept, and will flow into the classes you choose next."));
+
+		var confirm = await dialog.Select(confirmMsg + "\n" + L("You will be returned to the character selection afterwards."),
+			Option(L("Yes, reset my rank"), "confirm"),
+			Option(L("No, nevermind"), "cancel")
+		);
+
+		if (confirm != "confirm")
+		{
+			await dialog.Msg(L("Perhaps another time, then."));
+			return;
+		}
+
+		// The player had time to spend the Silver while the dialog was open.
+		if (!player.HasSilver(price))
+		{
+			await dialog.Msg(LF("You don't have enough Silver. You need {0} Silver.", FormatSilver(price)));
+			return;
+		}
+
+		if (!player.ResetRank())
+			return;
+
+		player.RemoveItem(VisItemId, price);
+		player.Variables.Perm.Set("RankResetCount", resetCount + 1);
+
+		// The client can't drop classes while in-game, so the player has to
+		// come back in with the new ones.
+		Send.ZC_DIALOG_CLOSE(player.Connection);
+		player.SaveAndMoveToBarracks();
+	}
+
 	private async Task HandleSkillPointPurchase(Dialog dialog, Character player, int purchaseCount)
 	{
 		if (purchaseCount >= MaxSkillPointPurchases)
@@ -190,12 +251,11 @@ public class CustomNpcStatSkillReset : GeneralScript
 		await dialog.Msg(L("The goddess has heard you. Your skill points have been granted."));
 	}
 
-	private static int CalculatePrice(int resetCount)
+	private static int CalculatePrice(int resetCount, int basePrice = BasePrice, int maxPrice = MaxPrice)
 	{
-		var price = (long)(BasePrice * Math.Pow(2, resetCount));
-
-		if (price > MaxPrice)
-			price = MaxPrice;
+		// Capped as a double, since converting one that doesn't fit into
+		// a long doesn't return a usable value.
+		var price = Math.Min(maxPrice, basePrice * Math.Pow(2, resetCount));
 
 		return (int)price;
 	}

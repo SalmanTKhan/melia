@@ -25,6 +25,9 @@ namespace Melia.Test.Balance
 		/// <param name="args"></param>
 		public static int Main(string[] args)
 		{
+			if (args.Length > 0 && args[0] == "--progression")
+				return ProgressionAnalyzer.Run(args);
+
 			if (Array.Exists(args, arg => arg is "--server" or "--internal-msbuild-node"))
 				return Xunit.MicrosoftTestingPlatform.TestPlatformTestFramework.RunAsync(args, SelfRegisteredExtensions.AddSelfRegisteredExtensions).GetAwaiter().GetResult();
 

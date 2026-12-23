@@ -1028,7 +1028,7 @@ namespace Melia.Zone.World.Actors.Characters.Components
 		private void BeginTrack(QuestTrackData trackData)
 		{
 			// A party track start takes TrackGroup.StartLock, which is always taken before quest locks.
-			if (this.Character.Connection.CurrentDialog != null || Monitor.IsEntered(_syncLock))
+			if (this.Character.Connection.CurrentDialog != null || this.Character.Tracks.IsBusy || Monitor.IsEntered(_syncLock))
 			{
 				_pendingTrack = trackData;
 				return;
@@ -1327,7 +1327,7 @@ namespace Melia.Zone.World.Actors.Characters.Components
 			}
 
 			var pendingTrack = _pendingTrack;
-			if (pendingTrack != null && this.Character.Connection.CurrentDialog == null)
+			if (pendingTrack != null && this.Character.Connection.CurrentDialog == null && !this.Character.Tracks.IsBusy)
 				this.BeginTrack(pendingTrack);
 
 			// --- 3. Handle Auto-Receive Quests (Outside main lock if QuestScript.StartAuto... is safe) ---

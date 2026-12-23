@@ -7,11 +7,13 @@ using System.Linq;
 using Melia.Shared.Data.Database;
 using Melia.Shared.Game.Const;
 using Melia.Shared.Game.Properties;
+using Melia.Shared.Database;
 using Melia.Zone.Events.Arguments;
 using Melia.Zone.Network;
 using Melia.Zone.Scripting;
 using Melia.Zone.Skills;
 using Melia.Zone.World.Actors.Characters.Components;
+using Melia.Zone.World.Actors.CombatEntities.Components;
 using Melia.Shared.Util;
 
 namespace Melia.Zone.World.Actors.Characters
@@ -22,6 +24,71 @@ namespace Melia.Zone.World.Actors.Characters
 		/// Permanent variable holding the extra skill points every job gets.
 		/// </summary>
 		public const string BonusSkillPointsVarName = "Melia.Jobs.BonusSkillPoints";
+
+		/// <summary>
+		/// Permanent variable holding the job EXP that was freed up by rank
+		/// resets and has yet to be spent on advancing again.
+		/// </summary>
+		public const string BankedJobExpVarName = "Melia.Jobs.BankedExp";
+
+		/// <summary>
+		/// Permanent variable holding the job the player chose to be shown
+		/// as.
+		/// </summary>
+		public const string RepresentationJobVarName = "Melia.Jobs.Representation";
+
+		/// <summary>
+		/// Abilities that are granted on job advancements, but aren't part
+		/// of the ability tree. See character_adv.cs.
+		/// </summary>
+		private static readonly HashSet<AbilityId> JobGrantedAbilities = new()
+		{
+			AbilityId.BowMaster0, AbilityId.CompanionRide, AbilityId.Illusionist33,
+			AbilityId.Peltasta6, AbilityId.Rapier, AbilityId.Spear, AbilityId.THMace,
+			AbilityId.THSpear, AbilityId.THStaff, AbilityId.THSword,
+			AbilityId.Vanquisher0, AbilityId.WingedHussars0,
+		};
+
+		/// <summary>
+		/// Skills that are granted on job advancements, but aren't part of
+		/// the skill tree. See character_adv.cs.
+		/// </summary>
+		private static readonly HashSet<SkillId> JobGrantedSkills = new()
+		{
+			SkillId.Arquebusier_ArquebusierWeapon, SkillId.Binatio_Attack,
+			SkillId.Centurion_SummonCart, SkillId.Common_MusketAttack,
+			SkillId.DoubleBullet_Attack, SkillId.DoubleGun_Attack,
+			SkillId.Featherfoot_Bloodtransfusion, SkillId.Featherfoot_Curseofblood,
+			SkillId.Illusionist_Decoy, SkillId.Keraunos_ElectricCurrent,
+			SkillId.Lama_Avoid, SkillId.Lama_Fist, SkillId.Lama_Kick,
+			SkillId.Lama_Lamadash, SkillId.Lama_Relax, SkillId.Lycan_Half_Attack,
+			SkillId.Muleta_Attack, SkillId.Sadhu_EctoplasmAttack,
+			SkillId.SpearMaster_Attack, SkillId.SpearMaster_Attack_TH,
+			SkillId.SpearMaster_StanceChange, SkillId.Vulture_Attack_Archer,
+			SkillId.Vulture_Attack_Scout, SkillId.Vulture_Attack_Wizard,
+			SkillId.Warrior_Guard,
+		};
+
+		/// <summary>
+		/// Returns the job the character is shown as, which is the active
+		/// job unless the player chose another one they have.
+		/// </summary>
+		public JobId RepresentationJobId
+		{
+			get
+			{
+				var jobId = (JobId)this.Variables.Perm.GetInt(RepresentationJobVarName, 0);
+				return this.Jobs.Has(jobId) ? jobId : this.JobId;
+			}
+		}
+
+		/// <summary>
+		/// Sets the job the character is shown as, without changing the
+		/// job that's being played.
+		/// </summary>
+		/// <param name="jobId"></param>
+		public void SetRepresentationJob(JobId jobId)
+			=> this.Variables.Perm.SetInt(RepresentationJobVarName, (int)jobId);
 
 		#region Job & Skill Management
 		/// <summary>
@@ -332,6 +399,175 @@ namespace Melia.Zone.World.Actors.Characters
 		public void ChangeJob(JobId jobId)
 		{
 			this.ChangeJob(jobId, JobCircle.First, skillPoints: 1 + this.GetBonusSkillPoints(), playEffect: true);
+			this.ApplyBankedJobExp();
+		}
+
+		/// <summary>
+		/// Returns the job EXP left over from rank resets.
+		/// </summary>
+		/// <returns></returns>
+		public long GetBankedJobExp()
+			=> this.Variables.Perm.GetLong(BankedJobExpVarName, 0);
+
+		/// <summary>
+		/// Moves banked job EXP into the active job, up to the job's cap,
+		/// and grants the resulting level ups.
+		/// </summary>
+		public void ApplyBankedJobExp()
+		{
+			var job = this.Job;
+			var banked = this.GetBankedJobExp();
+			if (job == null || banked <= 0)
+				return;
+
+			var amount = Math.Min(banked, job.TotalMaxExp - job.TotalExp);
+			if (amount <= 0)
+				return;
+
+			var prevLevel = job.Level;
+			var prevDisplayExp = job.DisplayExp;
+
+			job.TotalExp += amount;
+
+			if (banked > amount)
+				this.Variables.Perm.SetLong(BankedJobExpVarName, banked - amount);
+			else
+				this.Variables.Perm.Remove(BankedJobExpVarName);
+
+			Send.ZC_JOB_EXP_UP(this, job.DisplayExp - prevDisplayExp);
+
+			this.FinishJobLevelChange(job.Level - prevLevel);
+		}
+
+		/// <summary>
+		/// Returns the job EXP the character spent on its ranks past the
+		/// base job, including the circles it already completed.
+		/// </summary>
+		/// <param name="baseJob"></param>
+		/// <returns></returns>
+		private long GetAdvancedJobExp(Job baseJob)
+		{
+			var advancedJobs = this.Jobs.GetList().Where(a => a.Id != baseJob.Id).ToList();
+			var result = advancedJobs.Sum(a => a.TotalExp);
+
+			if (!ZoneServer.Instance.Conf.World.ClassCircleSystem)
+				return result;
+
+			// A job's EXP restarts with every circle, so the ranks no job
+			// sits on anymore are circles that were maxed and left behind.
+			var heldRanks = advancedJobs.Select(a => this.Jobs.GetJobRank(a.Id)).ToHashSet();
+			var maxLevel = advancedJobs.Max(a => a.MaxLevel);
+
+			for (var rank = 2; rank <= this.Jobs.GetCurrentRank(); ++rank)
+			{
+				if (!heldRanks.Contains(rank))
+					result += ZoneServer.Instance.Data.ExpDb.GetNextTotalJobExp(rank, Math.Max(1, maxLevel - 1));
+			}
+
+			return result;
+		}
+
+		/// <summary>
+		/// Removes all jobs and circles past the character's base job,
+		/// resets skills and abilities, and banks the job EXP for advancing
+		/// again. Returns false if there was nothing to reset.
+		/// </summary>
+		/// <remarks>
+		/// The client can't remove jobs at run-time, so the player needs to
+		/// log in again afterwards. See <see cref="SaveAndMoveToBarracks"/>.
+		/// </remarks>
+		/// <returns></returns>
+		public bool ResetRank()
+		{
+			// The list is ordered by selection date, and the base job is
+			// always the first one a character gets.
+			var jobs = this.Jobs.GetList();
+			if (jobs.Length <= 1)
+				return false;
+
+			var baseJob = jobs[0];
+			var removedJobIds = jobs.Skip(1).Select(a => a.Id).ToHashSet();
+
+			this.Variables.Perm.SetLong(BankedJobExpVarName, this.GetBankedJobExp() + this.GetAdvancedJobExp(baseJob));
+
+			// End everything that depends on the jobs while they're still
+			// there for the handlers to work with.
+			var removedSkillIds = ZoneServer.Instance.Data.SkillTreeDb.Entries
+				.Where(a => removedJobIds.Contains(a.JobId))
+				.Select(a => a.SkillId)
+				.Concat(JobGrantedSkills)
+				.ToHashSet();
+
+			this.RemoveBuff(BuffId.RidingCompanion);
+			this.Components.Get<BuffComponent>()?.RemoveAll(a => a.Caster == this && removedSkillIds.Contains(a.SkillId));
+			this.Summons.RemoveAllSummons();
+
+			// Refunds are looked up by job, so this has to come before the
+			// jobs are removed.
+			this.ResetAbilities();
+
+			foreach (var jobId in removedJobIds)
+				this.Jobs.RemoveSilent(jobId);
+
+			baseJob.Rank = 1;
+			baseJob.Circle = JobCircle.First;
+
+			this.JobId = baseJob.Id;
+			this.Properties.SetFloat(PropertyName.Job, (int)baseJob.Id);
+			this.Variables.Perm.Remove("JobAdvancement");
+			this.Variables.Perm.Remove(RepresentationJobVarName);
+
+			this.ResetSkills();
+
+			foreach (var skill in this.Skills.GetList())
+			{
+				if (JobGrantedSkills.Contains(skill.Id) && !skill.IsEquipSkill && !skill.IsItemSkill)
+					this.Skills.Remove(skill.Id);
+			}
+
+			foreach (var abilityId in JobGrantedAbilities)
+				this.Abilities.Remove(abilityId);
+
+			// Some of the removed ones, as well as skills on the base job's
+			// tree, are among the defaults of certain classes.
+			InitCommon(this);
+
+			switch (this.JobClass)
+			{
+				case JobClass.Swordsman: InitSwordsman(this); break;
+				case JobClass.Wizard: InitWizard(this); break;
+				case JobClass.Archer: InitArcher(this); break;
+				case JobClass.Cleric: InitCleric(this); break;
+				case JobClass.Scout: InitScout(this); break;
+			}
+
+			this.UpdateStance();
+			this.InvalidateProperties();
+			this.Connection?.Party?.UpdateMemberJobs(this);
+
+			return true;
+		}
+
+		/// <summary>
+		/// Saves the character and sends the player back to the character
+		/// selection.
+		/// </summary>
+		/// <remarks>
+		/// The save can't be left to the disconnect, because the login on
+		/// the barracks invalidates the session key it depends on.
+		/// </remarks>
+		public void SaveAndMoveToBarracks()
+		{
+			var conn = this.Connection;
+
+			this.CancelOutOfBody();
+
+			this.SavedForWarp = true;
+			ZoneServer.Instance.Database.SavePlayerData(this, conn.Account);
+			ZoneServer.Instance.Database.UpdateLoginState(conn.Account.Id, 0, LoginState.LoggedOut);
+
+			Send.ZC_SAVE_INFO(conn);
+			Send.ZC_MOVE_BARRACK(conn);
 		}
 
 		/// <summary>

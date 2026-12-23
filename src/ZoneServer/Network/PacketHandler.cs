@@ -1683,6 +1683,10 @@ namespace Melia.Zone.Network
 				return;
 			}
 
+			// A track that runs on into a fight keeps its own dialog around,
+			// which must not block the NPCs that are part of the fight.
+			character.Tracks.ReleaseIdleDialog();
+
 			// Check for existing dialogs
 			if (conn.CurrentDialog != null && conn.CurrentDialog.State != DialogState.Ended)
 			{
@@ -1769,10 +1773,11 @@ namespace Melia.Zone.Network
 				return;
 			}
 
-			// Cutscene Tracker
-			if (character.Tracks.ActiveTrack != null)
+			// Cutscene Tracker, unless the player is talking to an NPC
+			// during the track.
+			var track = character.Tracks.ActiveTrack;
+			if (track != null && (conn.CurrentDialog == null || conn.CurrentDialog == track.Dialog))
 			{
-				var track = character.Tracks.ActiveTrack;
 				var dialogPending = track.PendingDialog != null && !track.PendingDialog.IsCompleted;
 
 				Send.ZC_DIALOG_CLOSE(conn);
@@ -6522,7 +6527,7 @@ namespace Melia.Zone.Network
 			// shown as. It must not touch JobId, the job that's played and
 			// receives all job EXP, or picking an older, maxed class as the
 			// representation silently stalls the current job's leveling.
-			character.Etc.Properties.SetFloat(PropertyName.RepresentationClassID, (int)jobId);
+			character.SetRepresentationJob(jobId);
 			Send.ZC_OBJECT_PROPERTY(conn, character.Etc, PropertyName.RepresentationClassID);
 			character.AddonMessage(AddonMessage.UPDATE_REPRESENTATION_CLASS_ICON, "None", (int)jobId);
 		}

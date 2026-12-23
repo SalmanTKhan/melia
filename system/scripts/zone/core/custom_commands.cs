@@ -365,6 +365,7 @@ public class CustomCommandFunctionsScript : GeneralScript
 
 			var nextCircle = (JobCircle)(heldJob.Circle + 1);
 			character.Jobs.ChangeCircle(jobId, nextCircle);
+			character.ApplyBankedJobExp();
 
 			return CustomCommandResult.Okay;
 		}

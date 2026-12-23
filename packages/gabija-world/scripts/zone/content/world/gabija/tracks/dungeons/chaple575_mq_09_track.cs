@@ -17,9 +17,11 @@ using static Melia.Zone.Scripting.Shortcuts;
 [TrackScript("CHAPLE575_MQ_09_TRACK")]
 public class Chaple575Mq09Track : TrackScript
 {
+	internal const string Id = "CHAPLE575_MQ_09_TRACK";
+
 	protected override void Load()
 	{
-		SetId("CHAPLE575_MQ_09_TRACK");
+		SetId(Id);
 	}
 
 	public override IActor[] OnStart(Character character, Track track)
@@ -52,13 +54,28 @@ public class Chaple575Mq09Track : TrackScript
 				RemoveTrackActor(character, track, 3);
 				break;
 			case 44:
-				RemoveTrackActor(character, track, 2);
-				RemoveTrackActor(character, track, 3);
-				SetTrackTendency(character, track);
-				CreateBattleBoxInLayer(character, track);
+				StartCyclopsFight(character, track);
 				break;
 		}
 
 		await base.OnProgress(character, track, frame);
+	}
+
+	public override void OnHandOver(Character character, Track track)
+	{
+		StartCyclopsFight(character, track);
+	}
+
+	private static void StartCyclopsFight(Character character, Track track)
+	{
+		if (track.HasBattleBoxInLayer)
+			return;
+
+		// The reference arms combat at frame 44. Hand-over also reaches
+		// this when the client skips the frame notification.
+		RemoveTrackActor(character, track, 2);
+		RemoveTrackActor(character, track, 3);
+		SetTrackTendency(character, track);
+		CreateBattleBoxInLayer(character, track);
 	}
 }

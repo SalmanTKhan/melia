@@ -69,6 +69,12 @@ namespace Melia.Zone.World.Tracks
 		/// </summary>
 		public bool HoldOpen { get; internal set; }
 
+		/// <summary>
+		/// Gets or sets whether the client finished the cinematic and gave
+		/// the player control again.
+		/// </summary>
+		public bool HandedOver { get; internal set; }
+
 		private bool _hasBattleBoxInLayer;
 
 		/// <summary>
