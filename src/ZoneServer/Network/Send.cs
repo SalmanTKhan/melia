@@ -698,6 +698,18 @@ namespace Melia.Zone.Network
 		}
 
 		/// <summary>
+		/// Passes the hits on to the damage meter.
+		/// </summary>
+		private static void RecordDamage(IEnumerable<SkillHitInfo> hits)
+		{
+			if (hits == null)
+				return;
+
+			foreach (var hit in hits)
+				DamageMeter.Record(hit.Attacker, hit.Skill.Id, hit.HitInfo.Damage, hit);
+		}
+
+		/// <summary>
 		/// Shows skill use for character, by sending ZC_SKILL_FORCE_TARGET to its connection.
 		/// </summary>
 		/// <param name="entity"></param>
@@ -727,6 +739,8 @@ namespace Melia.Zone.Network
 		/// <param name="hits"></param>
 		public static void ZC_SKILL_FORCE_TARGET(ICombatEntity entity, ICombatEntity target, Skill skill, int forceId, IEnumerable<SkillHitInfo> hits)
 		{
+			RecordDamage(hits);
+
 			var shootTime = SkillTimingHelper.GetClientShootTime(entity, skill, skill.Properties.GetFloatSafe(PropertyName.ShootTime));
 			var sklSpdRate = skill.Properties.GetFloatSafe(PropertyName.SklSpdRate);
 
@@ -893,6 +907,8 @@ namespace Melia.Zone.Network
 		/// <param name="includeCaster"></param>
 		public static void ZC_SKILL_MELEE_GROUND(ICombatEntity entity, Skill skill, Position targetPos, int forceId, IEnumerable<SkillHitInfo> hits, bool includeCaster = true)
 		{
+			RecordDamage(hits);
+
 			var shootTime = SkillTimingHelper.GetClientShootTime(entity, skill, skill.Properties.GetFloat(PropertyName.ShootTime));
 			var sklSpdRate = skill.Properties.GetFloatSafe(PropertyName.SklSpdRate);
 			var enableCastMove = skill.Properties.GetFloat(PropertyName.EnableShootMove) == 1f;
@@ -955,6 +971,8 @@ namespace Melia.Zone.Network
 		/// <param name="hits"></param>
 		public static void ZC_SKILL_MELEE_TARGET(ICombatEntity entity, Skill skill, ICombatEntity target, IEnumerable<SkillHitInfo> hits)
 		{
+			RecordDamage(hits);
+
 			var shootTime = SkillTimingHelper.GetClientShootTime(entity, skill, skill.Properties.GetFloat(PropertyName.ShootTime));
 			var sklSpdRate = skill.Properties.GetFloat(PropertyName.SklSpdRate);
 			var forceId = hits?.FirstOrDefault()?.ForceId ?? 0;
@@ -3030,6 +3048,8 @@ namespace Melia.Zone.Network
 		/// <param name="hitInfo"></param>
 		public static void ZC_HIT_INFO(ICombatEntity attacker, ICombatEntity target, HitInfo hitInfo)
 		{
+			DamageMeter.Record(attacker, hitInfo.SkillId, hitInfo.Damage, hitInfo);
+
 			// A hit whose target's death already went out would play on the corpse.
 			if (target.IsDeathAnnounced)
 				return;
@@ -3068,6 +3088,8 @@ namespace Melia.Zone.Network
 		/// <param name="hits"></param>
 		public static void ZC_SKILL_HIT_INFO(IActor attacker, IEnumerable<SkillHitInfo> hits)
 		{
+			RecordDamage(hits);
+
 			// Hits whose target's death already went out would play on the corpse.
 			var liveHits = hits.Where(a => !a.Target.IsDeathAnnounced).ToList();
 			if (liveHits.Count == 0)

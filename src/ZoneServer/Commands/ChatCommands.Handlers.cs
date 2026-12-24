@@ -202,6 +202,8 @@ namespace Melia.Zone.Commands
 			this.Add("reloadscripts", "", "Reloads all scripts.", this.HandleReloadScripts);
 			this.Add("reloadconf", "", "Reloads configuration files.", this.HandleReloadConf);
 			this.Add("reloaddata", "", "Reloads data.", this.HandleReloadData);
+			this.Add("sfr", "<skill class name> [<factor> <factor by level>|reset] | reload", "Shows or changes a skill's factor until restart.", this.HandleSfr);
+			this.Add("dmg", "[start|stop]", "Measures your damage per skill.", this.HandleDamageMeter);
 			this.Add("ai", "[ai name]", "Activates AI for character.", this.HandleAi);
 			this.Add("updatedata", "", "Updates data.", this.HandleUpdateData);
 			this.Add("updatedatacom", "", "Updates data.", this.HandleUpdateDataCom);

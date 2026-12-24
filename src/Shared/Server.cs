@@ -468,6 +468,13 @@ namespace Melia.Shared
 		}
 
 		/// <summary>
+		/// Re-applies the skill override files onto the already loaded skill
+		/// data, so objects holding references to it see the new values.
+		/// </summary>
+		public void ReloadSkillOverrides()
+			=> this.LoadDb(this.Data.SkillOverrideDb, "db/skills_overrides.txt");
+
+		/// <summary>
 		/// Loads a database using the 3-tier system: system → packages → user.
 		/// For indexed databases, each tier merges on top of the previous.
 		/// For non-indexed databases, the highest tier present replaces all lower tiers.
